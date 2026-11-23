@@ -1,3 +1,4 @@
+import { readOriginalLibrary } from "@/lib/documents/reads";
 import {
   parseTailoringPreview,
   parseTailoringJob,
@@ -15,7 +16,6 @@ import { supabase } from "@/lib/supabase";
 import {
   isRecord,
   parseResume,
-  parseResumeList,
   type Resume,
   type UploadProgress,
 } from "@/lib/cv/types";
@@ -97,37 +97,7 @@ export async function mobileAccessToken(ownerId: string, forceRefresh = false): 
 const accessToken = mobileAccessToken;
 
 export async function listResumes(ownerId: string, signal: AbortSignal): Promise<Resume[]> {
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const token = await accessToken(ownerId, attempt === 1);
-    const timeout = new AbortController();
-    const abort = () => timeout.abort();
-    signal.addEventListener("abort", abort, { once: true });
-    if (signal.aborted) timeout.abort();
-    const timer = setTimeout(abort, 30000);
-    try {
-      const response = await fetch(endpoint("/resumes"), {
-        headers: { Authorization: "Bearer " + token, Accept: "application/json" },
-        signal: timeout.signal,
-      });
-      const payload: unknown = await response.json().catch(() => null);
-      if (response.status === 401 && attempt === 0) continue;
-      if (!response.ok)
-        throw new CvApiError(apiErrorMessage(response.status, payload), response.status);
-      return parseResumeList(payload);
-    } catch (error) {
-      if (error instanceof CvApiError) throw error;
-      if (signal.aborted) throw new Error("Request canceled.");
-      if (timeout.signal.aborted)
-        throw new Error("Your CVs took too long to load. Please try again.");
-      if (error instanceof Error && error.message.startsWith("The CV service returned"))
-        throw error;
-      throw new Error("Your CVs could not be loaded. Check your connection and try again.");
-    } finally {
-      clearTimeout(timer);
-      signal.removeEventListener("abort", abort);
-    }
-  }
-  throw new CvApiError("Please sign in again.", 401);
+  return (await readOriginalLibrary(ownerId, signal)).items;
 }
 
 export async function deleteResume(

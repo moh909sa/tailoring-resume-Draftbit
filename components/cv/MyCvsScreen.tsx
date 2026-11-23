@@ -1,3 +1,4 @@
+import { deviceLibraryMessage } from "@/lib/documents/reads";
 import { useAiConsent } from "@/lib/aiConsent/AiConsentProvider";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, View } from "react-native";
@@ -85,9 +86,10 @@ export default function MyCvsScreen() {
             actions={
               <CvActionsMenu
                 filename={item.original_filename}
-                disabled={!!cv.deletingId || busy}
+                disabled={!!cv.deletingId || busy || !!cv.openingOriginalId}
                 deleting={cv.deletingId === item.id}
                 onDelete={() => requestDelete(item)}
+                onOriginal={() => void cv.openOriginal(item.id)}
                 onRetry={item.processing_status === "failed" || item.recovery_required ? () => withConsent(() => cv.retryProcessing(item.id)) : undefined}
               />
             }
@@ -128,6 +130,8 @@ export default function MyCvsScreen() {
               </View>
             ) : null}
             {cv.retryingId ? <View className="flex-row items-center gap-3 rounded-2xl bg-primary/5 p-4"><ActivityIndicator color={theme.colors.primary}/><Text className="flex-1 text-body text-foreground">Retrying processing of your saved original…</Text></View> : null}
+            {cv.deviceCopy ? <Notice tone="info" message={deviceLibraryMessage}/> : null}
+            {cv.openingOriginalId ? <Text accessibilityLiveRegion="polite" className="text-body text-muted-foreground">Opening your original…</Text> : null}
             {cv.notice ? <Notice {...cv.notice} onDismiss={cv.dismissNotice} /> : null}
             {authError ? <Notice tone="error" message={authError} /> : null}
             {cv.listError ? (

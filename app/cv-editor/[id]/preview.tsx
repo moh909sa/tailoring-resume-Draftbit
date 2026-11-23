@@ -1,3 +1,4 @@
+import { readDeviceEditorDocument } from "@/lib/documents/editorCopy";
 import { editorPdfArtifacts } from "@/lib/editor/pdfArtifacts";
 import { useCallback, useState } from "react";
 import { ActivityIndicator, Platform, Pressable, View } from "react-native";
@@ -15,10 +16,10 @@ import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
 import Icon from "@/lib/icons/LucideIcon";
 
-type Preview = { ownerId: string; id: string; layout: EditorLayout | undefined; requestedRevision: number | undefined; title: string; pdf: EditorPdf };
+type Preview = { ownerId: string; id: string; layout: EditorLayout | undefined; requestedRevision: number | undefined; title: string; deviceCopy?:boolean; pdf: EditorPdf };
 
 export default function CvPdfPreview() {
-  const params = useLocalSearchParams<{ id?: string | string[]; revision?: string | string[]; returnTo?: string; returnToEditor?: string; editorReturnTo?: string }>();
+  const params = useLocalSearchParams<{ id?: string | string[]; revision?: string | string[]; returnTo?: string; returnToEditor?: string; editorReturnTo?: string; deviceCopy?:string }>();
   const route = readEditorRoute(params);
   const id = route.id;
   const expectedRevision = route.revision;
@@ -67,10 +68,17 @@ export default function CvPdfPreview() {
         const shared=expectedRevision!==undefined?editorPdfArtifacts.acquire(ownerId,id,expectedRevision):null;
         if(shared){
           artifact=shared.pdf;releaseShared=shared.release;
-          setPreview({ownerId,id,layout:shared.layout,requestedRevision:expectedRevision,title:shared.title,pdf:shared.pdf});
+          setPreview({ownerId,id,layout:shared.layout,requestedRevision:expectedRevision,title:shared.title,deviceCopy:params.deviceCopy === "1",pdf:shared.pdf});
           return;
         }
-        const document = await getEditorDocument(ownerId, id, controller.signal);
+        let deviceCopy=false;
+        const document = await getEditorDocument(ownerId, id, controller.signal).catch(async error=>{
+          const status=error && typeof error === "object" && "status" in error ? error.status : null;
+          if(controller.signal.aborted || [401,403,404].includes(status as number))throw error;
+          const copy=await readDeviceEditorDocument(ownerId,id);
+          if(!copy)throw error;
+          deviceCopy=true;return copy;
+        });
         if (!current) return;
         if (controller.signal.aborted) throw new Error("PDF preview canceled.");
         // An explicit revision is the immutable save acknowledged by the editor.
@@ -81,7 +89,7 @@ export default function CvPdfPreview() {
         artifact = loadedPdf;
         if (!current || controller.signal.aborted) { await loadedPdf.dispose(); return; }
         const title = [document.job.title, document.job.company].filter(Boolean).join(" · ") || "Your tailored CV";
-        setPreview({ ownerId, id, layout:document.revision === revision ? document.layout : undefined, requestedRevision: expectedRevision, title, pdf: loadedPdf });
+        setPreview({ ownerId, id, layout:document.revision === revision ? document.layout : undefined, requestedRevision: expectedRevision, title, deviceCopy, pdf: loadedPdf });
       } catch (cause) {
         if (current) setError(controller.signal.aborted ? "Generating your PDF took too long. Please try again." : cause instanceof Error ? cause.message : "Your saved CV could not be retrieved as a PDF. Retry PDF retrieval.");
       } finally {
@@ -115,7 +123,7 @@ export default function CvPdfPreview() {
         <View className="gap-3 border-b border-border px-4 py-3">
           <View className="flex-row items-center gap-3">
             <Pressable accessibilityRole="button" accessibilityLabel="Back" className="h-11 w-11 native:h-[44px] native:w-[44px] items-center justify-center rounded-full bg-secondary" onPress={goBack}><Icon name="ChevronLeft" className="h-5 w-5 text-foreground" /></Pressable>
-            <View className="flex-1 gap-1"><Text accessibilityRole="header" numberOfLines={2} className="text-h5 text-foreground">{pdf ? preview?.title : "Your tailored CV"}</Text><Text className="text-caption text-muted-foreground">{pdf ? `${pdf.pageCount ? `${pdf.pageCount} ${pdf.pageCount === 1 ? "page" : "pages"} · ` : ""}Version ${pdf.revision}` : "PDF preview"}</Text></View>
+            <View className="flex-1 gap-1"><Text accessibilityRole="header" numberOfLines={2} className="text-h5 text-foreground">{pdf ? preview?.title : "Your tailored CV"}</Text><Text className="text-caption text-muted-foreground">{pdf ? `${preview?.deviceCopy ? "Device copy · " : ""}${pdf.pageCount ? `${pdf.pageCount} ${pdf.pageCount === 1 ? "page" : "pages"} · ` : ""}Version ${pdf.revision}` : "PDF preview"}</Text></View>
             {params.returnToEditor === "1" ? <Button variant="ghost" className="min-h-11 native:min-h-[44px] min-w-11" accessibilityLabel="Done, return to editor" onPress={goBack}><Text className="text-primary">Done</Text></Button> : null}
           </View>
           <View className="flex-row items-center justify-between gap-3">
@@ -124,6 +132,7 @@ export default function CvPdfPreview() {
           </View>
         </View>
 
+        {preview?.deviceCopy ? <View className="bg-background px-4 py-2"><Text className="text-caption text-muted-foreground">Newer changes could not be checked. This PDF is version {pdf?.revision}.</Text></View> : null}
         {/* Loading, error and document states keep the same NativeWind provider shape. */}
         {routeError ? <View className="flex-1 items-center justify-center gap-4 bg-background px-8"><Text accessibilityRole="alert" className="text-center text-body text-muted-foreground">{routeError}</Text><Button onPress={goBack}><Text>{id ? "Return to editor" : "Return to Tailored CVs"}</Text></Button></View> : authLoading || (ownerId && (loading || (!pdf && !error))) ? <View className="flex-1 items-center justify-center gap-4 bg-background px-8"><ActivityIndicator size="large" /><Text className="text-body text-muted-foreground">Preparing your saved CV…</Text></View> : !ownerId ? <View className="flex-1 items-center justify-center gap-4 bg-background px-8"><Text className="text-center text-body text-muted-foreground">Please sign in to preview your CV.</Text><Button onPress={editResume}><Text>Return to editor</Text></Button></View> : pdf ? <View className="flex-1 overflow-hidden bg-muted">{viewError ? <View className="flex-1 items-center justify-center px-8"><Text className="text-center text-body text-muted-foreground">The PDF was retrieved, but the viewer could not display it. Retry the viewer or download the same saved PDF below.</Text><Button variant="outline" onPress={() => {setViewError(false);setViewerAttempt(value => value + 1);}}><Text>Retry viewer</Text></Button></View> : <PdfViewer key={`${pdf.uri}:${viewerAttempt}`} uri={pdf.uri} onError={() => setViewError(true)} />}</View> : <View className="flex-1 items-center justify-center gap-4 bg-background px-8"><Icon name="FileText" className="h-10 w-10 text-muted-foreground" /><Text className="text-center text-h4 text-foreground">PDF retrieval failed</Text><Text accessibilityRole="alert" className="text-center text-body text-muted-foreground">{error || "Your PDF could not be loaded."}</Text><Button onPress={() => setAttempt(value => value + 1)}><Text>Retry PDF retrieval</Text></Button><Button variant="ghost" onPress={editResume}><Text>Edit Resume</Text></Button></View>}
 

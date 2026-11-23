@@ -1,6 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),ts=require('typescript');
 const root=path.resolve(__dirname,'..');
 function load(file,mocks={}) {
+ mocks={...require("./helpers/durable-boundaries.cjs").boundaries(),...mocks};
  const cache=new Map();
  const read=file=>{if(cache.has(file))return cache.get(file).exports;const compiled=ts.transpileModule(fs.readFileSync(path.join(root,file),'utf8'),{fileName:file,reportDiagnostics:true,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}});assert.equal(compiled.diagnostics.length,0);const mod={exports:{}};cache.set(file,mod);const req=name=>{if(name in mocks)return mocks[name];if(name.startsWith('@/')||name.startsWith('.')){const base=name.startsWith('@/')?name.slice(2):path.join(path.dirname(file),name);return read(base+['.ts','.tsx'].find(ext=>fs.existsSync(path.join(root,base+ext))));}return require(name);};new Function('require','module','exports',compiled.outputText)(req,mod,mod.exports);return mod.exports;};return read(file);
 }

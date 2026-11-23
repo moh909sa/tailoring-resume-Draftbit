@@ -5,6 +5,7 @@ const path = require('node:path');
 const ts = require('typescript');
 const root = path.resolve(__dirname, '..');
 function load(relative, mocks = {}) {
+  mocks={...require("./helpers/durable-boundaries.cjs").boundaries(),...mocks};
   const modules = new Map();
   function read(file) {
     if (modules.has(file)) return modules.get(file).exports;
@@ -116,24 +117,16 @@ test('later saved edits are compared with the source, and the saved input is nev
   assert.equal(JSON.stringify(saved),original);
 });
 
-test('history uses authenticated read-only existing endpoints and tolerates a deleted original', async () => {
-  const calls=[],previous=global.fetch;
-  const cv={mobileAccessToken:async owner=>{assert.equal(owner,'owner-a');return 'owner-token';},mobileEndpoint:path=>'https://api.example/mobile'+path,apiErrorMessage:()=> 'Unavailable',CvApiError:class extends Error{constructor(message,status){super(message);this.status=status;}}};
-  const {getEditorKeywordHistory}=load('lib/editor/api.ts',{'@/lib/cv/api':cv});
-  let missing=false,wrong=false;
-  global.fetch=async (url,options)=>{
-    calls.push({url,options});
-    const original=url.endsWith('/resumes/source');
-    return {ok:!(original&&missing),status:original&&missing?404:200,json:async()=>original?{id:'source',processing_status:'ready',processed_resume:{summary:'TCP/IP'}}:{id:wrong?'other':'tailored',status:'ready',source_resume_id:'source',preview_json:{detailed_changes:[{field_path:'summary',new_value:'TCP/IP VLAN',original_value:'TCP/IP',change_type:'modified'}],keyword_placements:[{keyword:'VLAN',paths:['summary']}]}}};
-  };
-  try {
-    const result=await getEditorKeywordHistory('owner-a','tailored',new AbortController().signal);
-    assert.deepEqual(result.original,{summary:'TCP/IP'});assert.equal(result.changes[0].path,'summary');assert.deepEqual(result.keywords,['VLAN']);
-    assert.equal(calls.length,2);assert.ok(calls.every(({options})=>options.method==='GET'&&options.headers.Authorization==='Bearer owner-token'&&!options.body));
-    missing=true;const partial=await getEditorKeywordHistory('owner-a','tailored',new AbortController().signal);
-    assert.equal(partial.original,null);assert.equal(partial.changes.length,1);
-    wrong=true;const count=calls.length;await assert.rejects(getEditorKeywordHistory('owner-a','tailored',new AbortController().signal),/another CV/);assert.equal(calls.length,count+1);
-  } finally {global.fetch=previous;}
+test('history uses owner-filtered Supabase reads and tolerates a deleted original', async () => {
+  const calls=[];let missing=false,wrong=false;
+  const client={from(table){const filters=[];const query={select(){return query;},eq(key,value){filters.push([key,value]);return query;},abortSignal(){return query;},async maybeSingle(){calls.push({table,filters});return {error:null,data:table==='cv_originals'?(missing?null:{id:'source',processing_status:'ready',processed_resume:{summary:'TCP/IP'}}):{id:wrong?'other':'tailored',status:'ready',source_resume_id:'source',preview_json:{detailed_changes:[{field_path:'summary',new_value:'TCP/IP VLAN',original_value:'TCP/IP',change_type:'modified'}],keyword_placements:[{keyword:'VLAN',paths:['summary']}]}}};}};return query;}};
+  const {getEditorKeywordHistory}=load('lib/editor/api.ts',{'@/lib/cv/api':{},'@/lib/documents/reads':{cloudRead:async(owner,signal,read)=>{assert.equal(owner,'owner-a');return read(client,signal);},readError:error=>Error(error.message),DocumentReadError:class extends Error{}}});
+  const result=await getEditorKeywordHistory('owner-a','tailored',new AbortController().signal);
+  assert.deepEqual(result.original,{summary:'TCP/IP'});assert.equal(result.changes[0].path,'summary');assert.deepEqual(result.keywords,['VLAN']);
+  assert.equal(calls.length,2);assert.ok(calls.every(({filters})=>filters.some(([key,value])=>key==='user_id'&&value==='owner-a')));
+  missing=true;const partial=await getEditorKeywordHistory('owner-a','tailored',new AbortController().signal);
+  assert.equal(partial.original,null);assert.equal(partial.changes.length,1);
+  wrong=true;const count=calls.length;await assert.rejects(getEditorKeywordHistory('owner-a','tailored',new AbortController().signal),/another CV/);assert.equal(calls.length,count+1);
 });
 
 

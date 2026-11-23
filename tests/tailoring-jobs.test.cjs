@@ -43,6 +43,7 @@ function clock() {
   };
 }
 function load(relative, time, mocks = {}) {
+  mocks = {...require("./helpers/durable-boundaries.cjs").boundaries(), ...mocks};
   const output = ts.transpileModule(fs.readFileSync(path.join(root, relative), "utf8"), {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
     fileName: relative,

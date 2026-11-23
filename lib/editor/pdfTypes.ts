@@ -5,6 +5,7 @@ export type EditorPdf = {
   filename: string;
   revision: number;
   pageCount?: number;
+  deviceCopy?: boolean;
   dispose: () => Promise<void>;
 };
 

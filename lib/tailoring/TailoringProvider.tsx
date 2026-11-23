@@ -1,7 +1,7 @@
 import { randomUUID } from "expo-crypto";
 import { AppState } from "react-native";
 import { DurableTailoringJob, jobStorageKey, type SavedTailoringJob } from "@/lib/tailoring/jobs";
-import { accountRetired } from "@/lib/account/deviceData";
+import { privateEpoch, privateWrite } from "@/lib/documents/privateCache";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   createContext,
@@ -220,11 +220,12 @@ export function TailoringProvider({ children }: { children: ReactNode }) {
     )
       return;
     const key = storageKey(run.ownerId);
+    const epoch=privateEpoch(run.ownerId);
     // Persist only the draft pointer, form inputs, step and explicit choices.
     // Resume contents and auth tokens are not copied into this cache.
     const value = run.tailoringId ? reviewSnapshot(run) : null;
     writes.current = writes.current
-      .then(() => accountRetired(run.ownerId) ? undefined : (value ? AsyncStorage.setItem(key, value) : AsyncStorage.removeItem(key)))
+      .then(() => privateWrite(run.ownerId!,epoch,()=>value ? AsyncStorage.setItem(key, value) : AsyncStorage.removeItem(key)))
       .catch(() => undefined);
   }, [
     ownerId,
@@ -277,10 +278,11 @@ export function TailoringProvider({ children }: { children: ReactNode }) {
     update(() => ({ ...emptyRun, ownerId, hydrating: !!ownerId }));
     let active = true;
     if (!ownerId) return;
+    const epoch=privateEpoch(ownerId);
     const manager = new DurableTailoringJob({
       uuid: randomUUID,
       read: () => AsyncStorage.getItem(jobStorageKey(ownerId)),
-      write: (value) => accountRetired(ownerId) ? Promise.resolve() : AsyncStorage.setItem(jobStorageKey(ownerId), value),
+      write: (value) => privateWrite(ownerId,epoch,()=>AsyncStorage.setItem(jobStorageKey(ownerId), value)),
       submit: (input, id, signal) => startTailoringJob(ownerId, input, id, signal),
       recent: (signal) => recentTailoringJobs(ownerId, signal),
       progress: (id, signal) => getTailoringProgress(ownerId, id, signal),
@@ -361,7 +363,7 @@ export function TailoringProvider({ children }: { children: ReactNode }) {
         const snapshot = reviewSnapshot(current.current);
         writes.current = writes.current
           .catch(() => undefined)
-          .then(() => accountRetired(ownerId) ? undefined : AsyncStorage.setItem(storageKey(ownerId), snapshot));
+          .then(() => privateWrite(ownerId,epoch,()=>AsyncStorage.setItem(storageKey(ownerId), snapshot)));
         await writes.current;
       },
     });

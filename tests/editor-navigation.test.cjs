@@ -13,6 +13,7 @@ const tick = () => new Promise(resolve => setImmediate(resolve));
 const copy = value => JSON.parse(JSON.stringify(value));
 
 function load(relative, mocks = {}) {
+  mocks={...require("./helpers/durable-boundaries.cjs").boundaries(),...mocks};
   const modules = new Map();
   function read(file) {
     if (modules.has(file)) return modules.get(file).exports;
@@ -129,7 +130,7 @@ test("signed-in editor hook with no/invalid ID stops loading and never requests 
 });
 test("library opens Edit Resume directly using the saved tailoring ID and labels cards Open",async()=>{
   const h=harness();h.mocks['react-native'].Platform.OS='ios';h.auth={session:null,loading:false};
-  h.open("app/(tabs)/library/tailored-cvs.tsx",{"@/lib/editor/api":{listTailoredCvs:async(owner)=>{assert.equal(owner,OWNER);return [{id:TAILORED,source_resume_id:SOURCE,engine_resume_id:ENGINE,status:"ready",job_title:"Engineer",company:null,created_at:"2026-11-01",updated_at:"2026-11-01"}];}}});
+  h.open("app/(tabs)/library/tailored-cvs.tsx",{"@/lib/documents/reads":{readTailoredLibrary:async(owner)=>{assert.equal(owner,OWNER);return {items:[{id:TAILORED,source_resume_id:SOURCE,engine_resume_id:ENGINE,status:"ready",job_title:"Engineer",company:null,created_at:"2026-11-01",updated_at:"2026-11-01"}],deviceCopy:false};}}});
   const empty=h.find(n=>n.type==="FlatList").props.ListEmptyComponent;
   empty.props.action.props.onPress();h.render();assert.equal(h.find(n=>n.type==="AccountSheet").props.visible,true);
   h.auth={session:{user:{id:OWNER}},loading:false};h.render();await h.pump();
@@ -171,7 +172,7 @@ test("signed-out PDF screen does not bypass auth, and missing CV responses stop 
     assert.equal(reads,signedIn?1:0);assert.equal(h.find(n=>n.type==="Spinner"),undefined);assert.match(h.getText(),signedIn?/could not be found/:/sign in/);h.dispose();
   }
 });
-test("editor API sends current save contract to tailoring ID and rejects mismatched document responses",async()=>{
+test("editor save uses the tailoring ID, acknowledges its revision and rejects mismatched responses",async()=>{
   const oldFetch=global.fetch;const calls=[];
   class ApiError extends Error {constructor(message,status){super(message);this.status=status;}}
   const auth={mobileEndpoint:p=>"https://contract-test.invalid/api/v1/mobile"+p,mobileAccessToken:async owner=>{assert.equal(owner,OWNER);return 'isolated-test-token';},apiErrorMessage:(_status,payload,fallback)=>payload?.detail||fallback,CvApiError:ApiError};
@@ -179,19 +180,19 @@ test("editor API sends current save contract to tailoring ID and rejects mismatc
   try {
     let response=makeDocument();
     global.fetch=async(url,options)=>{calls.push({url,options});return {ok:true,status:200,json:async()=>copy(response)};};
-    assert.equal((await api.getEditorDocument(OWNER,TAILORED,new AbortController().signal)).tailoring_id,TAILORED);
     const payload={expected_revision:6,mutation_id:'44444444-4444-4444-8444-444444444444',resume:{summary:'User edit'},confirmed_skills:['TypeScript'],layout:{...baseLayout(),template:'modern'}};
     response={...response,revision:7,resume:payload.resume,confirmed_skills:payload.confirmed_skills,layout:payload.layout};
     const saved=await api.saveEditorDocument(OWNER,TAILORED,payload,new AbortController().signal);assert.equal(saved.revision,7);assert.deepEqual(saved.layout,payload.layout);
-    assert.equal(calls[1].url,'https://contract-test.invalid/api/v1/mobile/tailored-cvs/'+TAILORED+'/editor');
-    assert.equal(calls[1].options.method,'PATCH');assert.deepEqual(JSON.parse(calls[1].options.body),payload);
-    assert.equal(calls[1].options.headers.Authorization,'Bearer isolated-test-token');
+    assert.equal(calls[0].url,'https://contract-test.invalid/api/v1/mobile/tailored-cvs/'+TAILORED+'/editor');
+    assert.equal(calls[0].options.method,'PATCH');assert.deepEqual(JSON.parse(calls[0].options.body),payload);
+    assert.equal(calls[0].options.headers.Authorization,'Bearer isolated-test-token');
     response={...response,tailoring_id:SOURCE};
-    await assert.rejects(api.getEditorDocument(OWNER,TAILORED,new AbortController().signal),/different CV/);
-    global.fetch=async()=>({ok:false,status:404,json:async()=>({detail:'Tailored CV not found'})});
-    await assert.rejects(api.getEditorDocument(OWNER,TAILORED,new AbortController().signal),e=>e.status===404&&/Return to Tailored CVs/.test(e.message));
+    await assert.rejects(api.saveEditorDocument(OWNER,TAILORED,payload,new AbortController().signal),/different CV/);
+    global.fetch=async()=>({ok:false,status:503,json:async()=>null});
+    await assert.rejects(api.saveEditorDocument(OWNER,TAILORED,payload,new AbortController().signal),e=>e.status===503);
   } finally {global.fetch=oldFetch;}
 });
+
 test("web PDF transport pins revision, validates response, and download uses the same Blob",async()=>{
   const oldFetch=global.fetch,oldDocument=global.document;let clicked=false,downloadHref=null;
   const service=load('lib/editor/pdf.web.ts',{'@/lib/cv/api':{mobileAccessToken:async owner=>{assert.equal(owner,OWNER);return 'isolated-test-token';},mobileEndpoint:p=>'https://contract-test.invalid/api/v1/mobile'+p}});
@@ -416,7 +417,8 @@ test("Retry refresh loads the newest cached CV in Edit Resume and Job Match with
     if (file.endsWith("job-match.tsx")) {
       assert.equal(h.find(node => node.type === "JobMatch").props.revision, 6);
     } else {
-      assert.equal(h.button("Open PDF preview").props.disabled, true);
+      assert.equal(h.button("Open PDF preview").props.disabled, false);
+      assert.match(h.getText(),/Showing device copy/);
     }
 
     offline = false;
@@ -1106,4 +1108,16 @@ test('verified additions fill entire skill chips, while matches and other sectio
  const language=chipNodes().find(n=>text(n)==='English');assert.match(language.props.className,/bg-muted/,'non-Skills chips retain word-level treatment');
  assert.equal(nodes(h.render()).filter(n=>n.type==='Text'&&text(n)==='networking'&&n.props.className?.includes('bg-highlight-added')).length,2,'Summary and Experience still highlight just the added word');
  props.history=null;h.render();assert.ok(chipNodes().every(n=>!n.props.className.includes('bg-highlight-added')),'unknown provenance never fills chips');h.dispose();
+});
+
+
+test('saved content remains readable without a PDF and cannot be exported as an up-to-date file', async (t) => {
+ const h=harness();t.after(()=>h.dispose());const document=makeDocument();
+ h.pdf={pdf:null,ready:false,error:'Creating this PDF needs the processing service.',retry:()=>{}};
+ h.open('app/cv-editor/[id].tsx',{'@/lib/editor/useCvEditor':{useCvEditor:()=>({document,resume:document.resume,layout:document.layout,confirmedSkills:[],loading:false,error:null,refreshError:'Your device copy is open.',saveState:'saved',problem:null,updateResume:()=>{},flush:async()=>null,reload:async()=>{}})}});
+ await h.pump();
+ const surface=h.find(node=>node.type==='CvPreviewSurface');
+ assert.equal(surface.props.renderer,'LiveCvRenderer');assert.equal(surface.props.resume.summary,document.resume.summary);assert.equal(surface.props.pdf,null);
+ assert.match(h.getText(),/Saved content · PDF unavailable/);assert.match(h.getText(),/Showing device copy/);
+ assert.equal(h.button('Open PDF preview').props.disabled,true);assert.ok(h.find(node=>node.props.accessibilityLabel==='Edit Summary'));
 });

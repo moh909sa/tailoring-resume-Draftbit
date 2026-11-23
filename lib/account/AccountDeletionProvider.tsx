@@ -1,3 +1,5 @@
+import { clearPrivateAccount } from "@/lib/documents/lifetime";
+import { blockPrivateCache } from "@/lib/documents/privateCache";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { ActivityIndicator, View } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -9,8 +11,7 @@ import { Text } from "@/components/ui/text";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { submitDeletion, type Deletion } from "./api";
-import { eraseAccountDeviceData, retireAccount } from "./deviceData";
-import { erasePrivatePdfCache } from "./pdfCache";
+import { retireAccount } from "./deviceData";
 
 const key = "account-deletion-v1";
 const Context = createContext<{ start: () => Promise<void> } | null>(null);
@@ -35,6 +36,7 @@ export function AccountDeletionProvider({ children }: { children: ReactNode }) {
       const value = JSON.parse(raw) as Deletion;
       if (typeof value.owner !== "string" || !/^[a-f0-9]{64}$/.test(value.receipt) || typeof value.begun !== "boolean") throw new Error("Invalid deletion record");
       retireAccount(value.owner);
+      blockPrivateCache(value.owner);
       setPending(value);
     }).catch(() => { if (active) setError("Couldn’t read the deletion request. Reopen the app to try again."); })
       .finally(() => { if (active) setReady(true); });
@@ -56,8 +58,7 @@ export function AccountDeletionProvider({ children }: { children: ReactNode }) {
       // Removing the session unmounts account-owned readers; retired guards fence late storage writes.
       const signedOut = await supabase?.auth.signOut({ scope: "local" });
       if (signedOut?.error) throw signedOut.error;
-      await eraseAccountDeviceData(record.owner);
-      await erasePrivatePdfCache();
+      await clearPrivateAccount(record.owner);
       await AsyncStorage.removeItem(key);
       setPending(null); setComplete(true);
     } catch {
@@ -70,6 +71,7 @@ export function AccountDeletionProvider({ children }: { children: ReactNode }) {
     const record = { owner, receipt: (Crypto.randomUUID() + Crypto.randomUUID()).replaceAll("-", ""), begun: false };
     await AsyncStorage.setItem(key, JSON.stringify(record));
     retireAccount(owner);
+    blockPrivateCache(owner);
     setPending(record);
   }
 

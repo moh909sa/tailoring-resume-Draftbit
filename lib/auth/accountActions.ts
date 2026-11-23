@@ -1,3 +1,5 @@
+import { clearPrivateAccount } from "@/lib/documents/lifetime";
+import { drainPrivateWrites, hasPendingEditorEdits } from "@/lib/documents/privateCache";
 import { isAuthError } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { authMessage } from "./emailLinks";
@@ -20,8 +22,11 @@ function forAccount(ownerId: string, action: (client: NonNullable<typeof supabas
 
 export function signOutOfAccount(ownerId: string) {
   return forAccount(ownerId, async client => {
+    await drainPrivateWrites(ownerId);
+    if(await hasPendingEditorEdits(ownerId))throw new Error("Sync your device edits before signing out. Reopen the edited CV and resolve any saved-version conflict first.");
     const { error } = await client.auth.signOut({ scope: "local" });
     if (error) throw error;
+    await clearPrivateAccount(ownerId);
   });
 }
 

@@ -97,6 +97,7 @@ test("consent uses the authenticated mobile endpoint and sends only the version 
   const calls = [];
   const session = { access_token: "test-token", expires_at: 9999999999, user: { id: "owner-a" } };
   const mockModules = {
+    ...require("./helpers/durable-boundaries.cjs").boundaries(),
     "@/lib/supabase": { supabase: { auth: { getSession: async () => ({ data: { session } }) } } },
     "@/lib/cv/types": { isRecord: (value) => value !== null && typeof value === "object" },
     "@/lib/tailoring/types": {},

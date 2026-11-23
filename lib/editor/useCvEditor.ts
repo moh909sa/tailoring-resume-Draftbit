@@ -1,3 +1,5 @@
+import { readDeviceEditorBackup } from "@/lib/documents/editorCopy";
+import { privateEpoch, privateWrite, privateWriteAllowed } from "@/lib/documents/privateCache";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
 import { useFocusEffect } from "expo-router";
@@ -10,7 +12,6 @@ import { CvEditorSession, editorStorageKey, emptyEditorState, type EditorState, 
 import type { EditorLayout } from "./layout";
 import { EditorInstances } from "./instances";
 import { readEditorRoute } from "./routes";
-import { accountRetired } from "@/lib/account/deviceData";
 
 // Old network completions may finish after navigating away. Fence writes by
 // session generation and serialize storage so they cannot erase a newer draft.
@@ -29,12 +30,13 @@ export function useCvEditor(routeId: string | string[] | undefined) {
   useEffect(() => {
     if (!key || !ownerId) return;
     const lease=instances.acquire(key,emit=>{
+      const epoch=privateEpoch(ownerId);
       const generation=(generations.get(key)??0)+1;
       generations.set(key,generation);
       const manager=new CvEditorSession({
-        read:async()=>{await storageWrites.get(key)?.catch(()=>undefined);return AsyncStorage.getItem(key);},
+        read:async()=>{await storageWrites.get(key)?.catch(()=>undefined);return privateWriteAllowed(ownerId,epoch)?readDeviceEditorBackup(ownerId,tailoringId):null;},
         write:raw=>{
-          const write=(storageWrites.get(key)??Promise.resolve()).catch(()=>undefined).then(()=>!accountRetired(ownerId)&&generations.get(key)===generation?AsyncStorage.setItem(key,raw):undefined);
+          const write=privateWrite(ownerId,epoch,async()=>{if(generations.get(key)===generation)await AsyncStorage.setItem(key,raw);});
           storageWrites.set(key,write);return write;
         },
         uuid:()=>Crypto.randomUUID(),parseDocument:parseEditorDocument,

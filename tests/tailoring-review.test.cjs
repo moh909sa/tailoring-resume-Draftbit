@@ -6,6 +6,7 @@ const ts = require("typescript");
 const { makeReview, tailoringId } = require("./fixtures/tailoring-review.cjs");
 const root = path.resolve(__dirname, "..");
 function loadSource(relative, mocks = {}) {
+  mocks = {...require("./helpers/durable-boundaries.cjs").boundaries(), ...mocks};
   const source = fs.readFileSync(path.join(root, relative), "utf8");
   const output = ts.transpileModule(source, {
     compilerOptions: {

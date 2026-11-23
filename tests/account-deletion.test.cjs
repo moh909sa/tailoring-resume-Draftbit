@@ -20,6 +20,8 @@ function harness(stored = new Map()) {
   const storage = { getItem: async key => stored.get(key) ?? null,
     setItem: async (key, value) => { stored.set(key, value); }, removeItem: async key => { stored.delete(key); } };
   const mocks = {
+    '@/lib/documents/lifetime':{clearPrivateAccount:async owner=>{calls.push('erase:'+owner);calls.push('pdfs');}},
+    '@/lib/documents/privateCache':{blockPrivateCache:()=>{}},
     react: hooks, 'react-native': { ActivityIndicator: 'Spinner', View: 'View' },
     '@react-native-async-storage/async-storage': { __esModule: true, default: storage },
     'expo-crypto': { randomUUID: () => '12345678-1234-4234-8234-123456789abc' },

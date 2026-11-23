@@ -1,7 +1,9 @@
+import { cloudRead, DocumentReadError, readError, readSavedDocument, readTailoredLibrary } from "@/lib/documents/reads";
+import { privateEpoch, readPrivateCopy, savePrivateCopy } from "@/lib/documents/privateCache";
 import { isJsonObject, stringList } from "@/lib/tailoring/types";
 import type { KeywordHistory } from "./keywordHighlights";
 import { apiErrorMessage, CvApiError, mobileAccessToken, mobileEndpoint } from "@/lib/cv/api";
-import { parseEditorAnalysis, parseEditorDocument, parseTailoredCvs, parsePdfCheck, type EditorDocument, type EditorSave } from "./types";
+import { parseEditorAnalysis, parseEditorDocument, parsePdfCheck, type EditorDocument, type EditorSave } from "./types";
 
 async function request<T>(ownerId: string, path: string, signal: AbortSignal, parse: (value: unknown) => T, method = "GET", body?: unknown): Promise<T> {
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -37,23 +39,27 @@ function sameDocument(id: string, value: unknown): EditorDocument {
   if (doc.tailoring_id !== id) throw new Error("The service returned a different CV. Reload before editing.");
   return doc;
 }
-export const getEditorDocument = (ownerId: string, id: string, signal: AbortSignal) => request(ownerId, pathFor(id) + "/editor", signal, v => sameDocument(id, v));
+export const getEditorDocument = (ownerId: string, id: string, signal: AbortSignal) => readSavedDocument(ownerId, id, signal);
 export const saveEditorDocument = (ownerId: string, id: string, body: EditorSave, signal: AbortSignal) => request(ownerId, pathFor(id) + "/editor", signal, v => sameDocument(id, v), "PATCH", body);
-export const getEditorAnalysis = (ownerId: string, id: string, signal: AbortSignal) => request(ownerId, pathFor(id) + "/ats-score", signal, parseEditorAnalysis);
+export const getEditorAnalysis = async (ownerId: string, id: string, signal: AbortSignal) => (await readSavedDocument(ownerId, id, signal)).analysis;
 export const recalculateEditorAnalysis = (ownerId: string, id: string, revision: number, signal: AbortSignal) => request(ownerId, pathFor(id) + "/ats-score", signal, parseEditorAnalysis, "POST", {expected_revision: revision});
-export const listTailoredCvs = (ownerId: string, signal: AbortSignal, offset = 0, limit = 30) => request(ownerId, "/tailored-cvs?status=ready&limit=" + limit + "&offset=" + offset, signal, parseTailoredCvs);
+export const listTailoredCvs = (ownerId: string, signal: AbortSignal, offset = 0, limit = 30) => readTailoredLibrary(ownerId, signal, offset, limit).then(result => result.items);
 export const checkEditorPdf = (ownerId: string, id: string, revision: number, signal: AbortSignal) => request(ownerId, pathFor(id) + "/parse-check", signal, value => {
   const check = parsePdfCheck(value);
   if (check.revision !== revision) throw new Error("This check belongs to another saved version. Check the PDF again.");
   return check;
 }, "POST", {expected_revision: revision});
 
-// Existing owned saved-CV and original-CV endpoints retain the source and tracked
-// comparisons. No mutation or scoring request is needed to locate phrases.
+// Read saved comparisons and source text with the signed-in owner’s Supabase permissions.
 export async function getEditorKeywordHistory(ownerId: string, id: string, signal: AbortSignal): Promise<KeywordHistory> {
-  const record = await request(ownerId, pathFor(id), signal, value => {
-    if (!isJsonObject(value) || value.id !== id || value.status !== "ready") throw new Error("Keyword history belongs to another CV.");
-    return value;
+  const epoch = privateEpoch(ownerId);
+  try {
+  const record = await cloudRead(ownerId, signal, async (client, abort) => {
+    const {data,error} = await client.from("user_tailored_cvs").select("id,status,source_resume_id,preview_json").eq("user_id",ownerId).eq("id",id).abortSignal(abort).maybeSingle();
+    if(error)throw readError(error);
+    if(!data)throw new DocumentReadError("This saved CV is no longer available.",404);
+    if(data.id!==id || data.status!=="ready")throw new Error("Keyword history belongs to another CV.");
+    return data;
   });
   const preview = isJsonObject(record.preview_json) ? record.preview_json : {};
   const changes: KeywordHistory["changes"] = [];
@@ -66,14 +72,24 @@ export async function getEditorKeywordHistory(ownerId: string, id: string, signa
   if (typeof record.source_resume_id === "string" && record.source_resume_id) {
     const sourceId = record.source_resume_id;
     try {
-      original = await request(ownerId, "/resumes/" + encodeURIComponent(sourceId), signal, value => {
-        if (!isJsonObject(value) || value.id !== sourceId || value.processing_status !== "ready" || !isJsonObject(value.processed_resume) || !Object.keys(value.processed_resume).length) return null;
-        return value.processed_resume;
+      original = await cloudRead(ownerId, signal, async (client,abort) => {
+        const {data,error} = await client.from("cv_originals").select("id,processing_status,processed_resume").eq("user_id",ownerId).eq("id",sourceId).abortSignal(abort).maybeSingle();
+        if(error)throw readError(error);
+        if(!data || data.id!==sourceId || data.processing_status!=="ready" || !isJsonObject(data.processed_resume) || !Object.keys(data.processed_resume).length)return null;
+        return data.processed_resume;
       });
     } catch (error) {
       if (signal.aborted) throw error;
       // Missing/deleted originals must not hide the saved CV or verified changes.
     }
   }
-  return { original, changes, keywords };
+  const history = {original,changes,keywords};
+  await savePrivateCopy(ownerId,"history:"+id,history,epoch).catch(()=>undefined);
+  return history;
+  } catch(error) {
+    if(signal.aborted || error instanceof DocumentReadError)throw error;
+    const copy=await readPrivateCopy<KeywordHistory>(ownerId,"history:"+id);
+    if(copy)return copy.value;
+    throw error;
+  }
 }

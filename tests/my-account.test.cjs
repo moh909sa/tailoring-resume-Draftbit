@@ -165,6 +165,8 @@ test("account actions verify the active owner, send the current password to Supa
       signOut: async options => { calls.push(options); return { error: null }; },
     } } },
     "./emailLinks": { authMessage: () => "Try again." },
+    "@/lib/documents/lifetime":{clearPrivateAccount:async owner=>{assert.equal(owner,second.id);}},
+    "@/lib/documents/privateCache":{drainPrivateWrites:async()=>{},hasPendingEditorEdits:async()=>false},
   });
   await changeAccountPassword(first.id, "old-password", "new-password");
   assert.deepEqual(calls, [{ current_password: "old-password", password: "new-password" }]);

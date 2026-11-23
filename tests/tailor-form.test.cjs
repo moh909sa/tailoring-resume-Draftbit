@@ -18,6 +18,7 @@ function harness(initial = new Map()) {
   const mod={exports:{}};
   new Function('require','module','exports',compiled.outputText)(name=>{
     if(name==='react')return hooks;
+    if(name==='@/lib/documents/privateCache')return require('./helpers/durable-boundaries.cjs').boundaries()[name];
     if(name==='@/lib/account/deviceData')return {accountRetired:()=>false};
     if(name==='@react-native-async-storage/async-storage') return {__esModule:true,default:{
       getItem:async key=>h.storage.get(key) ?? null,

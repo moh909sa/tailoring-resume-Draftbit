@@ -1,16 +1,21 @@
+import { readOriginalLibrary } from "@/lib/documents/reads";
+import { privateEpoch, readPrivateCopy, savePrivateCopy } from "@/lib/documents/privateCache";
+import { parseResumeList } from "@/lib/cv/types";
+import { saveOriginal } from "@/lib/documents/original";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState } from "react-native";
 import { useFocusEffect } from "expo-router";
 import * as DocumentPicker from "expo-document-picker";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { createCvFormData } from "@/lib/cv/file";
-import { deleteResume, listResumes, uploadResume, retryResumeProcessing } from "@/lib/cv/api";
+import { deleteResume, uploadResume, retryResumeProcessing } from "@/lib/cv/api";
 import { CV_MIME_TYPES, type CvNotice, type Resume, type UploadProgress } from "@/lib/cv/types";
 
 type ListState = {
   ownerId: string | null;
   resumes: Resume[];
   loaded: boolean;
+  deviceCopy?: boolean;
   error: string | null;
 };
 
@@ -29,6 +34,8 @@ export function useMyCv() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const deleteRequest = useRef<AbortController | null>(null);
+  const originalRequest = useRef<AbortController | null>(null);
+  const [openingOriginalId,setOpeningOriginalId] = useState<string | null>(null);
   const listRequest = useRef<AbortController | null>(null);
   const uploadRequest = useRef<AbortController | null>(null);
   const busy = useRef(false);
@@ -40,9 +47,10 @@ export function useMyCv() {
     listRequest.current = controller;
     setRefreshing(true);
     try {
-      const resumes = await listResumes(ownerId, controller.signal);
+      const result = await readOriginalLibrary(ownerId, controller.signal);
+      const resumes = result.items;
       if (!controller.signal.aborted && owner.current === ownerId) {
-        setList({ ownerId, resumes, loaded: true, error: null });
+        setList({ ownerId, resumes, loaded: true, error: null, deviceCopy: result.deviceCopy });
         return resumes;
       }
     } catch (error) {
@@ -66,6 +74,12 @@ export function useMyCv() {
   useEffect(() => {
     owner.current = ownerId;
     setList({ ownerId, resumes: [], loaded: false, error: null });
+    let active=true;
+    if(ownerId)void readPrivateCopy<unknown>(ownerId,"originals").then(copy=>{
+      if(!active || !copy)return;
+      try {const resumes=parseResumeList(copy.value);setList(previous=>previous.ownerId===ownerId && !previous.loaded ? {ownerId,resumes,loaded:true,error:null,deviceCopy:true}:previous);}catch { /* Refresh will replace a damaged copy. */ }
+    });
+    setOpeningOriginalId(null);
     setNotice(null);
     setUploadProgress(null);
     setPicking(false);
@@ -79,6 +93,8 @@ export function useMyCv() {
       if (state === "active") void refresh();
     });
     return () => {
+      active=false;
+      originalRequest.current?.abort();
       owner.current = null;
       listRequest.current?.abort();
       uploadRequest.current?.abort();
@@ -195,6 +211,9 @@ export function useMyCv() {
       try {
         await deleteResume(ownerId, resumeId, controller.signal);
         if (controller.signal.aborted || owner.current !== ownerId) return false;
+        const epoch=privateEpoch(ownerId);
+        const copy=await readPrivateCopy<Resume[]>(ownerId,"originals");
+        if(copy)await savePrivateCopy(ownerId,"originals",copy.value.filter(item=>item.id!==resumeId),epoch).catch(()=>undefined);
         // Retain the confirmed deletion even if refreshing the list fails.
         listRequest.current?.abort();
         setList((previous) =>
@@ -249,9 +268,24 @@ export function useMyCv() {
     }
   }, [ownerId, refresh]);
 
+  const openOriginal=useCallback(async (resumeId:string)=>{
+    if(!ownerId || originalRequest.current)return;
+    const controller=new AbortController();originalRequest.current=controller;
+    setOpeningOriginalId(resumeId);setNotice(null);
+    try {
+      await saveOriginal(ownerId,resumeId,controller.signal);
+      if(!controller.signal.aborted && owner.current===ownerId)setNotice({tone:"success",message:"Original opened. Use the share sheet or download to save a separate copy."});
+    } catch(error) {
+      if(!controller.signal.aborted && owner.current===ownerId)setNotice({tone:"error",message:error instanceof Error?error.message:"Your original could not be opened. Reconnect and try again."});
+    } finally {if(originalRequest.current===controller){originalRequest.current=null;if(owner.current===ownerId)setOpeningOriginalId(null);}}
+  },[ownerId]);
+
   return {
     resumes: visibleList.resumes,
     listError: visibleList.error,
+    deviceCopy: !!visibleList.deviceCopy,
+    openOriginal,
+    openingOriginalId,
     loading: !!ownerId && !visibleList.loaded,
     refreshing,
     picking,

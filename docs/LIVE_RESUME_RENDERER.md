@@ -1,6 +1,6 @@
 # Edit Resume PDF document
 
-Edit Resume displays the actual Railway-generated PDF through `CvPreviewSurface` and the existing `PdfViewer.web/native`. It does not use the local HTML resume renderer. The PDF owns all page breaks, template structure, fonts, blank-section treatment and paper dimensions. Content, Templates and Format remain existing tools below the document.
+Edit Resume displays the actual Railway-generated PDF through `CvPreviewSurface` and the existing `PdfViewer.web/native`. Exact device/Supabase PDF artifacts remain available without Railway. If no PDF is available, the local HTML renderer provides an explicitly labeled saved-content/device-edits fallback, with no export or pagination guarantee. The PDF owns all page breaks, template structure, fonts, blank-section treatment and paper dimensions. Content, Templates and Format remain existing tools below the document.
 
 ## Update coordination
 
@@ -22,7 +22,7 @@ Web uses its browser PDF iframe; iOS uses the existing local-file WKWebView. The
 
 ## Retained local template utilities
 
-`liveDocument.ts`, `canvasRuntime.ts` and `LiveCvRenderer` remain reference/local-renderer utilities, not the Edit Resume document. Their independently measured pagination must not be presented as the exported PDF. Template thumbnails retain their engine-derived layout motifs.
+`liveDocument.ts`, `canvasRuntime.ts` and `LiveCvRenderer` provide thumbnails/reference and the labeled content fallback when a PDF is unavailable. Their independently measured pagination must not be presented as the exported PDF. Template thumbnails retain their engine-derived layout motifs.
 
 ## Engine rules and attribution
 

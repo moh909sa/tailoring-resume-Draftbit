@@ -1,3 +1,4 @@
+import { activatePrivateAccount, clearPrivateAccount } from "@/lib/documents/lifetime";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { AppState, Platform } from "react-native";
 import { isAuthRetryableFetchError, type Session } from "@supabase/supabase-js";
@@ -19,6 +20,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!client) return;
     let active = true;
     let authRevision = 0;
+    let currentOwner:string|null=null;
+    const acceptSession=(session:Session|null,revision:number)=>{
+      const nextOwner=session?.user.id ?? null;
+      if(currentOwner && currentOwner!==nextOwner)void clearPrivateAccount(currentOwner).catch(()=>undefined);
+      currentOwner=nextOwner;
+      if(!nextOwner){setState({session:null,loading:false,error:null});return;}
+      void activatePrivateAccount(nextOwner).then(()=>{
+        if(active && revision===authRevision)setState({session,loading:false,error:null});
+      }).catch(()=>{if(active && revision===authRevision)setState({session:null,loading:false,error:"Private device storage could not be cleared. Reopen the app before signing in again."});});
+    };
     let restoring = false;
     let restoreAgain = false;
 
@@ -26,7 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // The explicit session read owns initialization and its error state.
       if (!active || event === "INITIAL_SESSION") return;
       authRevision++;
-      setState({ session, loading: false, error: null });
+      acceptSession(session,authRevision);
     });
 
     async function restore() {
@@ -43,7 +54,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (isAuthRetryableFetchError(error)) {
           setState(current => ({ ...current, loading: false, error: restoreMessage }));
         } else {
-          setState({ session: data.session, loading: false, error: null });
+          acceptSession(data.session,revision);
         }
       } catch {
         if (active && revision === authRevision) {

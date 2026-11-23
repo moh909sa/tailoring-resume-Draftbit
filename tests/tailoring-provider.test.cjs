@@ -28,6 +28,7 @@ function harness(initial) {
   assert.equal(compiled.diagnostics.length,0);
   const mod={exports:{}};
   const mocks={
+    ...require("./helpers/durable-boundaries.cjs").boundaries(),
     '@/lib/account/deviceData':{accountRetired:()=>false},
     react:hooks,
     'expo-crypto':{randomUUID:()=>tailoringId},
@@ -46,7 +47,7 @@ function harness(initial) {
 }
 const input={resumeId:'source-cv',filename:'Original.pdf',jobDescription:'Full exact job description. '.repeat(5).trim()};
 const reference=saved=>JSON.stringify({tailoringId,previewId:'preview-1',saved,input,step:1,selectedKeywords:[],pendingJobReview:false});
-test('signing out and changing accounts hides drafts without deleting the original owners recovery pointer',async()=>{
+test('account changes hide drafts while the authentication lifecycle owns cache cleanup',async()=>{
   const h=harness([['tailoring-review-v1:owner-a',reference(false)]]);await h.pump();
   assert.equal(h.value().tailoringId,tailoringId);assert.equal(h.value().needsReload,true);
   h.owner=null;h.render();await h.pump();assert.equal(h.value().tailoringId,null);assert.ok(h.storage.has('tailoring-review-v1:owner-a'));

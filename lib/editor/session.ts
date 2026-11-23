@@ -145,6 +145,7 @@ export class CvEditorSession {
             matchSection:w.matchSection === "highlights" ? "highlights" : "overview",
           }});
           this.accept(doc, false);
+          this.change({refreshError:"Device copy open. Checking for newer changes…"});
           // Older backups could retain a newer saved revision alongside an
           // unresolved draft without recording the conflict or original layout.
           const unverifiedDraft = data.conflict === undefined && doc.revision > 1 && this.dirty && !this.pending;

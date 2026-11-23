@@ -1,3 +1,4 @@
+import { LiveCvRenderer } from "@/components/editor/LiveCvRenderer";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
@@ -60,7 +61,7 @@ export default function CvEditorScreen() {
   const pdfInput=session && document && editor.resume && !editor.error?{ownerId:session.user.id,id:document.tailoring_id,resume:editor.resume,layout,skills:editor.confirmedSkills,revision:document.revision,saveState:editor.saveState,editing:fieldEditing && workspace.tool === "content" && !!section}:null;
   const displayed=useEditorPdf(pdfInput,editor.saveForPdf);
   const pdfError=displayed.saveError ?? displayed.error;
-  const pdfReady = displayed.ready && !editor.refreshError;
+  const pdfReady = displayed.ready;
   useEffect(()=>{setViewError(false);},[displayed.pdf?.uri,displayed.pendingPdf?.uri]);
   useFocusEffect(useCallback(()=>{previewLock.current=false;setOpeningPreview(false);},[id,session?.user.id]));
   useEffect(()=>{
@@ -123,9 +124,9 @@ export default function CvEditorScreen() {
   const preview=()=>{
     const pdf=displayed.pdf,snapshot=editor.getSnapshot?.();
     if(previewLock.current || !pdfReady || !pdf)return;
-    if(snapshot && (snapshot.refreshError || snapshot.saveState !== "saved" || snapshot.document?.revision !== pdf.revision || !snapshot.resume || pdfEditSignature(snapshot.resume,snapshot.layoutDraft ?? snapshot.layout,snapshot.confirmedSkills)!==displayed.signature))return;
+    if(snapshot && (snapshot.saveState !== "saved" || snapshot.document?.revision !== pdf.revision || !snapshot.resume || pdfEditSignature(snapshot.resume,snapshot.layoutDraft ?? snapshot.layout,snapshot.confirmedSkills)!==displayed.signature))return;
     previewLock.current=true;setOpeningPreview(true);setActionError(null);Keyboard.dismiss();
-    try{router.push({pathname:"/cv-editor/[id]/preview",params:{id:document!.tailoring_id,revision:String(pdf.revision),returnToEditor:"1",...(returnTo === "library" || returnTo === "tailor" ? {editorReturnTo:returnTo} : {})}});}
+    try{router.push({pathname:"/cv-editor/[id]/preview",params:{id:document!.tailoring_id,revision:String(pdf.revision),returnToEditor:"1",...(editor.refreshError ? {deviceCopy:"1"} : {}),...(returnTo === "library" || returnTo === "tailor" ? {editorReturnTo:returnTo} : {})}});}
     catch(error){previewLock.current=false;setOpeningPreview(false);setActionError(error instanceof Error?error.message:"The PDF viewer could not open. Try again.");}
   };
   const recoveryMessage = [editor.refreshError, editor.problem, actionError, editor.saveState === "conflict" ? null : pdfError].filter(Boolean).join(" ");
@@ -142,7 +143,7 @@ export default function CvEditorScreen() {
     : !document || !editor.resume || editor.error ? <View className="flex-1 justify-center gap-4 bg-background px-6"><Notice tone="error" message={editor.error ?? "This CV could not be opened."}/>{!editor.routeError?<Button onPress={()=>session && editor.accessStatus !== 401 ? void editor.reload() : setShowSignIn(true)}><Text>{session && editor.accessStatus !== 401?"Try again":"Sign in"}</Text></Button>:null}<Button variant="outline" onPress={leave}><Text>Return to Tailored CVs</Text></Button></View>
     : <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} enabled={Platform.OS !== "web"} className="flex-1 bg-background">
       {recoveryMessage ? <View className="gap-2 bg-background px-4 py-2">
-        <Notice tone="error" message={recoveryMessage}/>
+        <Notice tone={editor.refreshError && !editor.problem && !actionError && !pdfError ? "info" : "error"} message={recoveryMessage}/>
         {editor.refreshError || editor.saveState !== "conflict" ? <Button variant="outline" size="sm" className="min-h-11 native:min-h-[44px]" disabled={openingPreview} onPress={() => void retryRecovery()}><Text>{retryLabel}</Text></Button> : null}
       </View> : null}
       {editor.saveState === "conflict" ? <View className="gap-2 border-b border-border bg-background px-4 py-3"><View className="flex-row gap-2"><Button className="min-h-11 native:min-h-[44px] flex-1" onPress={()=>void editor.resolveConflict("local")}><Text>Keep my edits</Text></Button><Button variant="outline" className="min-h-11 native:min-h-[44px] flex-1" onPress={()=>void editor.resolveConflict("server")}><Text>Use saved version</Text></Button></View></View>:null}
@@ -156,7 +157,7 @@ export default function CvEditorScreen() {
               </View>
             </View>:null}
             {viewError?<View className="gap-2 border-t border-border bg-background px-4 py-2"><Text className="text-caption text-muted-foreground">The PDF viewer could not display this file.</Text><Button variant="outline" onPress={()=>{setViewError(false);setRendererAttempt(n=>n+1);}}><Text>Retry viewer</Text></Button></View>:null}
-          </>:<View className="flex-1 items-center justify-center gap-3 bg-muted px-6">{pdfError?<LucideIcon name="FileText" size={28} className="text-muted-foreground"/>:<ActivityIndicator/>}<Text className="text-center text-body text-foreground">{pdfError?"Your PDF could not be updated.":"Updating PDF…"}</Text><Text className="text-center text-caption text-muted-foreground">{pdfError?"Your edits are kept here. Use Retry PDF update above.":"The exact exported pages will appear here."}</Text></View>}
+          </>:pdfError || editor.refreshError ? <View className="flex-1 bg-muted"><View className="border-b border-border bg-background px-4 py-2"><Text className="text-caption text-muted-foreground">{editor.saveState === "saved" ? "Saved content" : "Device edits"} · PDF unavailable</Text></View><CvPreviewSurface renderer={LiveCvRenderer} resume={editor.resume} layout={layout} pdf={null} error={null} editable={false} onSectionPress={openSection} onError={()=>undefined} onRetry={displayed.retry}/></View>:<View className="flex-1 items-center justify-center gap-3 bg-muted px-6"><ActivityIndicator/><Text className="text-center text-body text-foreground">Updating PDF…</Text><Text className="text-center text-caption text-muted-foreground">The exact exported pages will appear here.</Text></View>}
 
         </View>
         <EditorControlsPanel open={workspace.trayOpen} height={workspace.panelHeight ?? 190} availableHeight={stageHeight} onHeightChange={height=>setWorkspace({trayOpen:height>0,panelHeight:height>0?height:workspace.panelHeight || 190})} toolbar={
