@@ -1,5 +1,6 @@
 import { router, usePathname, useRootNavigationState, useGlobalSearchParams } from "expo-router";
 import { AiConsentProvider } from "@/lib/aiConsent/AiConsentProvider";
+import { AccountDeletionProvider } from "@/lib/account/AccountDeletionProvider";
 import { TailoringProvider, useTailoring } from "@/lib/tailoring/TailoringProvider";
 import "@/global.css";
 import "@/appearance-polyfill";
@@ -168,6 +169,8 @@ function RootContent() {
           <Stack.Screen name="(tabs)" options={{ title: "Home" }} />
           <Stack.Screen name="my-cv" options={{ title: "My CVs" }} />
           <Stack.Screen name="privacy" options={{ title: "Privacy" }} />
+          <Stack.Screen name="legal/[document]" options={{ title: "Legal" }} />
+          <Stack.Screen name="delete-account" options={{ title: "Delete account", gestureEnabled: false }} />
           <Stack.Screen name="auth/[action]" options={{ title: "Account access" }} />
           <Stack.Screen name="cv-editor/[id]" options={{ title: "Edit Resume" }} />
           <Stack.Screen name="cv-editor/[id]/job-match" options={{ title: "Job Match" }} />
@@ -214,11 +217,13 @@ export default function RootLayout() {
       themes={[lightTheme, darkTheme]}
     >
       <AuthProvider>
+        <AccountDeletionProvider>
         <AiConsentProvider>
           <TailoringProvider>
             <RootContent />
           </TailoringProvider>
         </AiConsentProvider>
+        </AccountDeletionProvider>
       </AuthProvider>
     </ThemeProvider>
   );

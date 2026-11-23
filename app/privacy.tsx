@@ -24,7 +24,7 @@ export default function PrivacyScreen() {
   async function openPolicy() {
     setError("");
     if (!policyUrl?.startsWith("https://")) {
-      setError("The full privacy policy is not published yet.");
+      router.push("/legal/privacy");
       return;
     }
     try {

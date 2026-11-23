@@ -129,7 +129,7 @@ export function AiConsentProvider({ children }: { children: ReactNode }) {
             {visible.notice ? (
               <View className="gap-2">
                 <Text className="text-body leading-6 text-foreground">
-                  {visible.notice.recipients.join(", ")} receive CV text and any contact details it contains, job descriptions and selected keywords to read and tailor your CV.
+                  {visible.notice.recipients.join(", ")} {visible.notice.data_use}
                 </Text>
                 <Text className="text-body leading-6 text-muted-foreground">{visible.notice.retention}</Text>
                 <Text className="text-caption leading-5 text-muted-foreground">
@@ -151,7 +151,7 @@ export function AiConsentProvider({ children }: { children: ReactNode }) {
                   <Text accessibilityLiveRegion="polite" className="text-body text-muted-foreground">AI processing is off.</Text>
                 ) : (
                   <Button variant="outline" className="min-h-12 rounded-xl" disabled={visible.saving} onPress={() => void choose(visible, false)}>
-                    <Text>{visible.saving ? "Saving…" : "Decline"}</Text>
+                    <Text>{visible.saving ? "Saving…" : visible.notice.accepted === true ? "Turn off AI" : "Decline"}</Text>
                   </Button>
                 )}
               </View>

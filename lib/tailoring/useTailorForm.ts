@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { TailoringInput } from "./types";
+import { accountRetired } from "@/lib/account/deviceData";
 
 type Form = { selectedId: string | null; description: string };
 const empty: Form = { selectedId: null, description: "" };
@@ -51,7 +52,7 @@ export function useTailorForm(ownerId: string | null, previous: TailoringInput |
       if (!live || activeKey.current !== key) return;
       if (guest) {
         form = { ...form, description: guest.description };
-        const write = (writes.get(key) ?? Promise.resolve()).catch(() => undefined).then(() => AsyncStorage.setItem(key, JSON.stringify(form)));
+        const write = (writes.get(key) ?? Promise.resolve()).catch(() => undefined).then(() => accountRetired(ownerId) ? undefined : AsyncStorage.setItem(key, JSON.stringify(form)));
         writes.set(key, write);
         try { await write; } catch { error = "Your preparation draft couldn’t be saved on this device. Keep this screen open until you start tailoring."; }
         if (!live || activeKey.current !== key) return;
@@ -73,7 +74,7 @@ export function useTailorForm(ownerId: string | null, previous: TailoringInput |
     current.current = next;
     setState(next);
     if (!key) return;
-    const write = (writes.get(key) ?? Promise.resolve()).catch(() => undefined).then(() => AsyncStorage.setItem(key, JSON.stringify(form)));
+    const write = (writes.get(key) ?? Promise.resolve()).catch(() => undefined).then(() => accountRetired(ownerId) ? undefined : AsyncStorage.setItem(key, JSON.stringify(form)));
     writes.set(key, write);
     void write.then(() => {
       if (activeKey.current === key && current.current === next) {

@@ -10,6 +10,7 @@ import { CvEditorSession, editorStorageKey, emptyEditorState, type EditorState, 
 import type { EditorLayout } from "./layout";
 import { EditorInstances } from "./instances";
 import { readEditorRoute } from "./routes";
+import { accountRetired } from "@/lib/account/deviceData";
 
 // Old network completions may finish after navigating away. Fence writes by
 // session generation and serialize storage so they cannot erase a newer draft.
@@ -33,7 +34,7 @@ export function useCvEditor(routeId: string | string[] | undefined) {
       const manager=new CvEditorSession({
         read:async()=>{await storageWrites.get(key)?.catch(()=>undefined);return AsyncStorage.getItem(key);},
         write:raw=>{
-          const write=(storageWrites.get(key)??Promise.resolve()).catch(()=>undefined).then(()=>generations.get(key)===generation?AsyncStorage.setItem(key,raw):undefined);
+          const write=(storageWrites.get(key)??Promise.resolve()).catch(()=>undefined).then(()=>!accountRetired(ownerId)&&generations.get(key)===generation?AsyncStorage.setItem(key,raw):undefined);
           storageWrites.set(key,write);return write;
         },
         uuid:()=>Crypto.randomUUID(),parseDocument:parseEditorDocument,

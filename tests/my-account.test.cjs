@@ -122,7 +122,7 @@ test("Privacy contains consent management and unconfigured account services repo
   assert.deepEqual(h.navigation, ["/privacy"]);
   assert.ok(button(h.privacy(), "Manage AI permissions"));
   button(h.links(true), "Delete account").props.onPress();
-  assert.match(nodes(h.links(true)).find(node => node.type === "Notice").props.message, /not available/);
+  assert.equal(h.navigation.at(-1), "/delete-account");
   h.user = null;
   assert.equal(button(h.privacy(), "Manage AI permissions"), undefined);
   assert.equal(button(h.links(false), "Delete account"), undefined);

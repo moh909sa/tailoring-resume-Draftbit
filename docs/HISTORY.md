@@ -81,3 +81,5 @@ Section editor fields wrap and grow from saved text before focus; Summary stays 
 - Job Match automatically analyzes missing or stale saved revisions once per visit, sharing the result across tabs and preserving prior scores during refresh.
 
 - Keyword Highlights fills entire Skills chips blue when their existing classification contains a verified added keyword, preserving inline highlights elsewhere.
+
+Account deletion uses a persistent private completion receipt and blocks the retiring workspace; AI recipients and consent renewal are controlled by the backend disclosure.

@@ -6,7 +6,7 @@ const React = require("react");
 const ts = require("typescript");
 
 const disclosure = {
-  version: "a".repeat(64), recipients: ["Fixture provider"], retention: "Fixture retention.",
+  version: "a".repeat(64), recipients: ["Fixture provider"], retention: "Fixture retention.", data_use: "receive fictional CV text for fixture processing.",
 };
 
 function harness() {
@@ -110,7 +110,9 @@ test("consent uses the authenticated mobile endpoint and sends only the version 
     { env: { EXPO_PUBLIC_RESUME_API_URL: "https://cv.example.test/" } }, fetch,
   );
   const signal = new AbortController().signal;
-  assert.equal((await mod.exports.getAiConsent("owner-a", signal)).accepted, null);
+  const current = await mod.exports.getAiConsent("owner-a", signal);
+  assert.equal(current.accepted, null);
+  assert.equal(current.data_use, disclosure.data_use);
   assert.equal((await mod.exports.saveAiConsent("owner-a", disclosure.version, false, signal)).accepted, false);
   const url = "https://cv.example.test/api/v1/mobile/ai-consent";
   assert.deepEqual(calls, [
@@ -171,4 +173,17 @@ test("late replies cannot start an action after changing routes or accounts", as
     assert.equal(h.button("Allow"), undefined);
     assert.equal(starts, 0);
   }
+});
+
+test("an allowed account can withdraw permission and must allow again before a new action", async () => {
+  const h = harness();
+  h.actions().manageConsent(); await tick();
+  h.button("Allow").props.onPress(); await tick();
+  h.button("Turn off AI").props.onPress(); await tick();
+  assert.deepEqual(h.requests.at(-1), ["put", "owner-a", disclosure.version, false]);
+  h.button("Close").props.onPress();
+  let starts = 0;
+  h.actions().withConsent(() => { starts++; }); await tick();
+  assert.equal(starts, 0);
+  assert.ok(h.button("Allow"));
 });

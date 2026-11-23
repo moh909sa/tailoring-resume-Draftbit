@@ -27,15 +27,15 @@ export function AccountLinks({ signedIn = false }: { signedIn?: boolean }) {
 
   const rows: { label: string; icon: IconName; action: () => void }[] = [
     { label: "Privacy", icon: "Shield", action: () => router.push("/privacy") },
-    { label: "Terms", icon: "FileText", action: () => void open(
+    { label: "Terms", icon: "FileText", action: () => termsUrl ? void open(
       termsUrl?.startsWith("https://") ? termsUrl : undefined,
       "Terms are not published yet.",
-    ) },
-    { label: "Support", icon: "LifeBuoy", action: () => void open(
+    ) : router.push("/legal/terms") },
+    { label: "Support", icon: "LifeBuoy", action: () => supportEmail ? void open(
       supportEmail && /^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(supportEmail)
         ? `mailto:${supportEmail}` : undefined,
       "A support email is not available yet.",
-    ) },
+    ) : router.push("/legal/support") },
   ];
 
   return (
@@ -52,7 +52,7 @@ export function AccountLinks({ signedIn = false }: { signedIn?: boolean }) {
         ))}
       </View>
       {signedIn ? (
-        <Button variant="outline" className="min-h-12 justify-start gap-3 rounded-xl" onPress={() => setMessage("Account deletion is not available yet.")}>
+        <Button variant="outline" className="min-h-12 justify-start gap-3 rounded-xl" onPress={() => router.push("/delete-account")}>
           <LucideIcon name="Trash2" size={19} className="text-destructive" />
           <Text className="text-destructive">Delete account</Text>
         </Button>

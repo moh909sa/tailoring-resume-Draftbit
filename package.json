@@ -120,7 +120,7 @@
     }
   },
   "private": true,
-  "packageManager": "yarn@4.18.1",
+  "packageManager": "yarn@4.19.0",
   "lint-staged": {
     "*.{ts,tsx,mjs,js,jsx,css,yml,json,md}": [
       "prettier --write --cache --cache-location .prettier-cache"

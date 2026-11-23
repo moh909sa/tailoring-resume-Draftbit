@@ -301,6 +301,7 @@ async function tailoringRequest<T>(
 }
 
 export type AiConsent = {
+  data_use: string;
   version: string;
   recipients: string[];
   retention: string;
@@ -315,11 +316,13 @@ function parseAiConsent(value: unknown): AiConsent {
     !Array.isArray(notice.recipients) ||
     !notice.recipients.length ||
     !notice.recipients.every((name) => typeof name === "string" && name.trim()) ||
+    typeof notice.data_use !== "string" ||
+    !notice.data_use.trim() ||
     typeof notice.retention !== "string" ||
     !notice.retention.trim() ||
     (notice.accepted !== null && typeof notice.accepted !== "boolean")
   ) throw new Error("The tailoring service returned an invalid AI disclosure.");
-  return { version: notice.version, recipients: notice.recipients, retention: notice.retention, accepted: notice.accepted };
+  return { data_use: notice.data_use, version: notice.version, recipients: notice.recipients, retention: notice.retention, accepted: notice.accepted };
 }
 
 export function getAiConsent(ownerId: string, signal: AbortSignal) {

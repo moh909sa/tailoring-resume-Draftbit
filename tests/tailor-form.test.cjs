@@ -18,6 +18,7 @@ function harness(initial = new Map()) {
   const mod={exports:{}};
   new Function('require','module','exports',compiled.outputText)(name=>{
     if(name==='react')return hooks;
+    if(name==='@/lib/account/deviceData')return {accountRetired:()=>false};
     if(name==='@react-native-async-storage/async-storage') return {__esModule:true,default:{
       getItem:async key=>h.storage.get(key) ?? null,
       setItem:async(key,raw)=>{if(h.fail)throw Error('disk full');h.writes.push([key,raw]);h.storage.set(key,raw);}

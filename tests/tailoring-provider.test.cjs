@@ -28,6 +28,7 @@ function harness(initial) {
   assert.equal(compiled.diagnostics.length,0);
   const mod={exports:{}};
   const mocks={
+    '@/lib/account/deviceData':{accountRetired:()=>false},
     react:hooks,
     'expo-crypto':{randomUUID:()=>tailoringId},
     'react-native':{AppState:{currentState:'active',addEventListener:()=>({remove(){}})}},
