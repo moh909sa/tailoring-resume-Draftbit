@@ -1,6 +1,6 @@
 import { LiveCvRenderer } from "@/components/editor/LiveCvRenderer";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
+import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, View, type ScrollViewInstance } from "react-native";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppScreen } from "@/components/layout/AppScreen";
@@ -53,7 +53,7 @@ export default function CvEditorScreen() {
   const [viewError,setViewError]=useState(false);
   const [rendererAttempt,setRendererAttempt]=useState(0);
   const pendingSection=useRef<string|null>(null);
-  const contentScroll=useRef<ScrollView|null>(null);
+  const contentScroll=useRef<ScrollViewInstance|null>(null);
   const listOffset=useRef(0);
   const returnOffset=useRef(0);
   const menuSection=sections.find(s=>s.key === menuKey && !s.personal);

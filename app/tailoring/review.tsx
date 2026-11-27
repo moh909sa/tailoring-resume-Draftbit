@@ -1,7 +1,7 @@
 import { useAiConsent } from "@/lib/aiConsent/AiConsentProvider";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { router, Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { ActivityIndicator, BackHandler, FlatList, View } from "react-native";
+import { ActivityIndicator, BackHandler, FlatList, View, type FlatListInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppScreen } from "@/components/layout/AppScreen";
 import { ScreenHeader } from "@/components/layout/ScreenHeader";
@@ -80,7 +80,7 @@ export default function TailoringReviewScreen() {
   const { reloadReview, setStep } = run;
   const step: ReviewStep = run.step === 0 ? 0 : 1;
   const ownerId = session?.user?.id;
-  const list = useRef<FlatList<WizardItem>>(null);
+  const list = useRef<FlatListInstance>(null);
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set(["summary"]));
   const [now, setNow] = useState(Date.now());
   const routeMatches = !routeId || routeId === run.tailoringId;
@@ -579,7 +579,7 @@ export default function TailoringReviewScreen() {
                 </Text>
               </View>
             </View>
-          ) : null
+          ) : undefined
         }
         ListHeaderComponent={
           <View className="mb-5 gap-5">

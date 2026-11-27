@@ -10,11 +10,11 @@ import {
   ThemeProvider as NavigationThemeProvider,
   DefaultTheme as NavigationDefaultTheme,
   DarkTheme as NavigationDarkTheme,
-} from "@react-navigation/native";
+} from "expo-router/react-navigation";
 import { Stack } from "expo-router/stack";
 import { StatusBar } from "expo-status-bar";
 import * as React from "react";
-import { Platform, View } from "react-native";
+import { Platform, View, type ViewInstance } from "react-native";
 import { useColorScheme } from "@/lib/useColorScheme";
 import { AuthProvider } from "@/lib/auth/AuthProvider";
 import { ThemeProvider, useTheme } from "@/theming/ThemeProvider";
@@ -30,6 +30,7 @@ import {
 } from "@expo-google-fonts/inter";
 import { PortalHost } from "@rn-primitives/portal";
 import { WebPortalContext } from "@/components/WebPortalContext";
+import { BrowserSafeArea } from "@/components/layout/BrowserSafeArea";
 import * as SplashScreen from "expo-splash-screen";
 
 SplashScreen.preventAutoHideAsync();
@@ -45,7 +46,7 @@ function RootContent() {
   const routeParams = useGlobalSearchParams<{ tailoringId?: string }>();
   const navigation = useRootNavigationState();
   const hasMounted = React.useRef(false);
-  const [portalContainer, setPortalContainer] = React.useState<View | null>(null);
+  const [portalContainer, setPortalContainer] = React.useState<ViewInstance | null>(null);
   const { isDarkColorScheme } = useColorScheme();
   const { theme, setTheme } = useTheme();
   const [isColorSchemeLoaded, setIsColorSchemeLoaded] = React.useState(false);
@@ -216,15 +217,17 @@ export default function RootLayout() {
       initialThemeName={isDarkColorScheme ? "dark" : "light"}
       themes={[lightTheme, darkTheme]}
     >
-      <AuthProvider>
-        <AccountDeletionProvider>
-        <AiConsentProvider>
-          <TailoringProvider>
-            <RootContent />
-          </TailoringProvider>
-        </AiConsentProvider>
-        </AccountDeletionProvider>
-      </AuthProvider>
+      <BrowserSafeArea>
+        <AuthProvider>
+          <AccountDeletionProvider>
+            <AiConsentProvider>
+              <TailoringProvider>
+                <RootContent />
+              </TailoringProvider>
+            </AiConsentProvider>
+          </AccountDeletionProvider>
+        </AuthProvider>
+      </BrowserSafeArea>
     </ThemeProvider>
   );
 }

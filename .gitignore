@@ -6,6 +6,9 @@ npm-debug.*
 *.p8
 *.p12
 *.key
+*.pem
+*.pfx
+*.keystore
 *.mobileprovision
 *.orig.*
 web-build/
@@ -24,6 +27,17 @@ expo-env.d.ts
 .metro-health-check*
 .metro-cache/
 .env
+.env.*
+!.env.example
+.git-credentials
+.netrc
+_netrc
+.aws/
+.ssh/
+credentials.json
+*-credentials.json
+service-account*.json
+*.tsbuildinfo
 .draftbit/static-build/
 .prettier-cache
 draftbit-component-preview.tsx

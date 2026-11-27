@@ -76,7 +76,7 @@ export function CvSelectionSheet({
           ) : null}
           </View>
         }
-        ListFooterComponent={resumes.length ? <Button variant="outline" onPress={onUpload} className="mt-3 rounded-xl"><Text>Manage or upload CVs</Text></Button> : null}
+        ListFooterComponent={resumes.length ? <Button variant="outline" onPress={onUpload} className="mt-3 rounded-xl"><Text>Manage or upload CVs</Text></Button> : undefined}
         ListEmptyComponent={
           loading ? (
             <View className="items-center gap-3 py-12">
@@ -93,7 +93,7 @@ export function CvSelectionSheet({
                 </Button>
               }
             />
-          ) : null
+          ) : undefined
         }
       />
     </AppSheet>

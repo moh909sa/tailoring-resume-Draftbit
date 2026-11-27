@@ -2,16 +2,14 @@ import { Pressable } from "react-native";
 import { setAndroidNavigationBar } from "@/lib/android-navigation-bar";
 import LucideIcon from "@/lib/icons/LucideIcon";
 import { useColorScheme } from "@/lib/useColorScheme";
-import { useTheme } from "@/theming/ThemeProvider";
 
 export function ThemeToggle() {
   const { isDarkColorScheme, setColorScheme } = useColorScheme();
-  const { theme } = useTheme();
 
   function toggleColorScheme() {
     const newColorScheme = isDarkColorScheme ? "light" : "dark";
     setColorScheme(newColorScheme);
-    setAndroidNavigationBar(newColorScheme, theme.colors.background ?? "");
+    setAndroidNavigationBar(newColorScheme);
   }
 
   return (

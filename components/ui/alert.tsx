@@ -1,6 +1,6 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import * as React from 'react';
-import { View, type ViewProps } from 'react-native';
+import { View, type ViewProps, type ViewInstance } from 'react-native';
 import { cn } from '@/lib/utils';
 import { Text } from '@/components/ui/text';
 import { useTheme } from '@/theming/ThemeProvider';
@@ -33,7 +33,7 @@ function Alert({
   ...props
 }: ViewProps &
   VariantProps<typeof alertVariants> & {
-    ref?: React.RefObject<View>;
+    ref?: React.Ref<ViewInstance>;
     icon: IconName;
     iconSize?: number;
     iconClassName?: string;

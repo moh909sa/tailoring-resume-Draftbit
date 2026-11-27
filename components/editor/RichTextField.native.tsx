@@ -1,6 +1,6 @@
 import { useEditorFieldActivity } from "./EditorFieldActivity";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { View } from "react-native";
+import { View, type ViewInstance } from "react-native";
 import { WebView } from "react-native-webview";
 import { Text } from "@/components/ui/text";
 import { useTheme } from "@/theming/ThemeProvider";
@@ -12,8 +12,9 @@ export function RichTextField({label,value,onChangeText,onCaret}: RichTextProps)
   const {theme} = useTheme();
   const activity=useEditorFieldActivity();
   const activityRef=useRef(activity);activityRef.current=activity;
-  const web = useRef<WebView>(null);
-  const container = useRef<View>(null);
+  // WebView 14's default `undefined` generic collapses strict props to `never`.
+  const web = useRef<WebView<Record<never, never>>>(null);
+  const container = useRef<ViewInstance>(null);
   const initial = useRef(value);
   initial.current = value;
   const [height,setHeight] = useState(76);

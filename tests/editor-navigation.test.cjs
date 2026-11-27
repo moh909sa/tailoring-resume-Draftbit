@@ -269,8 +269,8 @@ test("leaving while a save is in flight cannot reopen a late PDF preview", async
 });
 
 // Exercise the installed native renderer, rather than mocking NativeWind as the
-// earlier navigation tests do. Its diagnostic serializer reaches real React
-// Navigation default-context getters through React element metadata.
+// earlier navigation tests do, with the installed Router context. SDK 58 no
+// longer exposes the throwing default-context getters from React Navigation.
 function installedSource(relative, mocks) {
   const filename=path.join(root,"node_modules",relative);
   const compiled=ts.transpileModule(fs.readFileSync(filename,'utf8'),{fileName:filename,reportDiagnostics:true,compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}});
@@ -288,7 +288,7 @@ async function nativeTransition() {
     return require('react-native-css-interop/css-to-rn').cssToReactNativeRuntime(Buffer.from(css.css),{inlineRem:14}).rules;
   })();
   const rules=await nativeStyles;
-  const {NavigationStateContext}=installedSource('@react-navigation/core/src/NavigationStateContext.tsx',{react:React});
+  const {NavigationStateContext}=installedSource('expo-router/build/react-navigation/core/NavigationStateContext.js',{react:React});
   const {renderComponent,UpgradeState}=installedSource('react-native-css-interop/src/runtime/native/render-component.tsx',{
     react:React,'react-native':{Pressable:'Pressable'},'./globals':{containerContext:React.createContext({})},'./styles':{VariableContext:React.createContext({})}
   });
@@ -302,10 +302,13 @@ async function nativeTransition() {
   };
 }
 
-test('native styling reproducer identifies the exact misleading navigation exception',async()=>{
+test('native styling variable upgrades retain screen children with the SDK 58 router context',async()=>{
   const render=await nativeTransition();
-  render('flex-1');
-  assert.throws(()=>render('flex-1 bg-card'),error=>/Couldn.t find a navigation context/.test(error.message)&&/printUpgradeWarning/.test(error.stack));
+  assert.equal(render('flex-1').type,'View');
+  const upgraded=render('flex-1 bg-card');
+  assert.equal(upgraded.props.value['--tw-bg-opacity'],1);
+  assert.equal(upgraded.props.children.type,'View');
+  assert.equal(upgraded.props.children.props.children.props.value.getKey(),TAILORED);
 });
 
 test('first Job Match results do not upgrade reused native views after calculating',async(t)=>{

@@ -13,23 +13,17 @@ module.exports = {
   name: "AI Resume Tailoring",
   orientation: "portrait",
   plugins: [
-  "expo-font",
-  "expo-document-picker",
-  "expo-asset",
-  "expo-video",
-  "expo-web-browser",
-  "expo-image",
-
-  [
-  "expo-router",
-  {
-
-
-  }]],
-
-
-
-
+    "expo-font",
+    "expo-document-picker",
+    "expo-asset",
+    "expo-video",
+    "expo-web-browser",
+    "expo-image",
+    "expo-sharing",
+    "expo-splash-screen",
+    "expo-status-bar",
+    ["expo-router", { asyncRoutes: { web: false } }]
+  ],
   scheme: ["new-app", "resume-tailoring"],
   slug: "new-app",
   splash: {

@@ -7,7 +7,8 @@ import type { CvPreviewRendererProps } from "./CvPreviewSurface";
 
 export function LiveCvRenderer({resume,layout,onSectionPress,onError,editable=false,selectedKey=null,scrollOffset=0,zoom=1,panX=0,onScrollOffset,onViewportChange}:CvPreviewRendererProps) {
   const {theme}=useTheme();
-  const web=useRef<WebView>(null);
+  // WebView 14's default `undefined` generic collapses strict props to `never`.
+  const web=useRef<WebView<Record<never, never>>>(null);
   const source=useMemo(()=>({html:liveDocumentHtml()}),[]);
   const payload=useMemo(()=>layout ? liveDocumentPayload(resume,layout,{editable,selectedKey:editable?selectedKey:null,offset:scrollOffset,zoom,panX,background:theme.colors.muted ?? lightTheme.colors.muted!,accent:theme.colors.primary ?? lightTheme.colors.primary!}) : null,[resume,layout,editable,selectedKey,scrollOffset,zoom,panX,theme]);
   const latest=useRef(payload);latest.current=payload;

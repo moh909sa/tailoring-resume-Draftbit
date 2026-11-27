@@ -1,6 +1,6 @@
 import { useEditorFieldActivity } from "./EditorFieldActivity";
 import { useRef } from "react";
-import { Platform, View, type TextInputProps } from "react-native";
+import { Platform, View, type TextInputProps, type ViewInstance } from "react-native";
 import { Text } from "@/components/ui/text";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -21,7 +21,7 @@ type Props = {
 // The overlaid input uses the same metrics without a fixed line/height limit.
 export function EditorTextField({ label, value, onChangeText, roomy = false, keyboardType, autoCapitalize, onCaret }: Props) {
   const activity=useEditorFieldActivity();
-  const container=useRef<View>(null);
+  const container=useRef<ViewInstance>(null);
   const focused=useRef(false),selection=useRef(0);
   const lines=useRef<{text:string;y:number;height:number}[]>([]);
   const keepCaretVisible=()=>{

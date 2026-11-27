@@ -173,7 +173,7 @@ export default function MyCvsScreen() {
                 ) : undefined
               }
             />
-          ) : null
+          ) : undefined
         }
       />
       <AccountSheet visible={showSignIn} onClose={() => setShowSignIn(false)} />

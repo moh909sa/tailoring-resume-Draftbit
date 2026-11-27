@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
-import { Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, Switch, useWindowDimensions, View } from "react-native";
+import { Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, Switch, useWindowDimensions, View, type ScrollViewInstance, type ViewInstance } from "react-native";
 import { AppSheet } from "@/components/layout/AppSheet";
 import { Text } from "@/components/ui/text";
 import { EditorTextField } from "./EditorTextField";
@@ -102,8 +102,8 @@ export function SectionEditor({section,onChange,onClose,saveLabel,onRename,actio
 }) {
   const [renaming,setRenaming] = useState(false);
   const [showActions,setShowActions] = useState(false);
-  const scroll = useRef<ScrollView>(null);
-  const viewport = useRef<View>(null);
+  const scroll = useRef<ScrollViewInstance>(null);
+  const viewport = useRef<ViewInstance>(null);
   const offset = useRef(0);
   const window = useWindowDimensions();
   useEffect(()=>{setRenaming(false);setShowActions(false);offset.current=0;scroll.current?.scrollTo({y:0,animated:false});},[section.key,JSON.stringify(target?.path)]);

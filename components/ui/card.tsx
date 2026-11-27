@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Text, TextProps, View, ViewProps } from 'react-native';
+import { Text, TextProps, View, ViewProps, type TextInstance, type ViewInstance } from 'react-native';
 import { TextClassContext } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
 
@@ -7,7 +7,7 @@ function Card({
   className,
   ...props
 }: ViewProps & {
-  ref?: React.RefObject<View>;
+  ref?: React.Ref<ViewInstance>;
 }) {
   return (
     <View
@@ -24,7 +24,7 @@ function CardHeader({
   className,
   ...props
 }: ViewProps & {
-  ref?: React.RefObject<View>;
+  ref?: React.Ref<ViewInstance>;
 }) {
   return <View className={cn('flex flex-col space-y-1.5 p-6', className)} {...props} />;
 }
@@ -33,7 +33,7 @@ function CardTitle({
   className,
   ...props
 }: TextProps & {
-  ref?: React.RefObject<Text>;
+  ref?: React.Ref<TextInstance>;
 }) {
   return (
     <Text
@@ -49,7 +49,7 @@ function CardDescription({
   className,
   ...props
 }: TextProps & {
-  ref?: React.RefObject<Text>;
+  ref?: React.Ref<TextInstance>;
 }) {
   return <Text className={cn('text-sm text-muted-foreground', className)} {...props} />;
 }
@@ -58,7 +58,7 @@ function CardContent({
   className,
   ...props
 }: ViewProps & {
-  ref?: React.RefObject<View>;
+  ref?: React.Ref<ViewInstance>;
 }) {
   return (
     <TextClassContext.Provider value="text-card-foreground">
@@ -71,7 +71,7 @@ function CardFooter({
   className,
   ...props
 }: ViewProps & {
-  ref?: React.RefObject<View>;
+  ref?: React.Ref<ViewInstance>;
 }) {
   return <View className={cn('flex flex-row items-center p-6 pt-0', className)} {...props} />;
 }

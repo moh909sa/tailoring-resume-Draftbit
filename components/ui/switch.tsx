@@ -7,7 +7,7 @@ import Animated, {
   useDerivedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { useTheme } from '@react-navigation/native';
+import { useTheme } from '@/theming/ThemeProvider';
 import { cn } from '@/lib/utils';
 
 function SwitchWeb({
@@ -41,12 +41,14 @@ function SwitchNative({
 }: SwitchPrimitives.RootProps & {
   ref?: React.RefObject<SwitchPrimitives.RootRef>;
 }) {
-  const { colors } = useTheme();
+  const { theme: { colors } } = useTheme();
   const translateX = useDerivedValue(() => (props.checked ? 18 : 0));
 
   const animatedRootStyle = useAnimatedStyle(() => {
     return {
-      backgroundColor: interpolateColor(translateX.value, [0, 18], [colors.border, colors.primary]),
+      backgroundColor: colors.border && colors.primary
+        ? interpolateColor(translateX.value, [0, 18], [colors.border, colors.primary])
+        : colors.border,
     };
   });
   const animatedThumbStyle = useAnimatedStyle(() => ({

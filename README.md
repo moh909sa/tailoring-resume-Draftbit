@@ -14,6 +14,8 @@ An Expo iOS, Android, and web app with Home, Tailor, and Library bottom tabs. Ho
 
 ## Configuration
 
+For local development, copy `.env.example` to the ignored `.env` file and fill in the existing Supabase **publishable** key from Draftbit. The example already uses the existing service URLs. Restart Expo after changing these values; no server credentials belong in this file.
+
 Draftbit environment variables (development, staging, and production):
 
 - `EXPO_PUBLIC_SUPABASE_URL`
@@ -21,6 +23,35 @@ Draftbit environment variables (development, staging, and production):
 - `EXPO_PUBLIC_RESUME_API_URL`
 
 Server-only Supabase secrets belong on Railway, never in the mobile app.
+
+## Local development with Expo Go
+
+Use Node.js 26 and the bundled Yarn 4.19.0 from PowerShell in this repository. Yarn uses the `node-modules` linker; keep the existing lockfile and patches.
+
+```powershell
+node .yarn/releases/yarn-4.19.0.cjs install --immutable
+node .yarn/releases/yarn-4.19.0.cjs start:go --clear
+```
+
+The app targets Expo SDK 58. On a physical iPhone, use Expo Go that supports SDK 58. Connect the computer and phone to the same Wi-Fi, allow Node.js through Windows Firewall on private networks, scan the terminal QR code with the iPhone Camera, and open it in Expo Go. Allow local-network access if iOS prompts. Save a screen file in VS Code to see Fast Refresh; shake the phone to open the development menu and enable Fast Refresh if needed. Keep the server running. `Ctrl+C` stops it. If LAN connectivity is unavailable, use `node .yarn/releases/yarn-4.19.0.cjs start:go --tunnel`.
+
+If a VPN or virtual adapter supplies the QR address, set `$env:REACT_NATIVE_PACKAGER_HOSTNAME` to the computer's current Wi-Fi IPv4 address before starting Expo. This override belongs to that PowerShell session; update it when networks change. Cache clearing can take several minutes on Windows; omit `--clear` for ordinary development.
+
+Use an existing account with email/password to test Home, all four tabs, PDF/DOCX upload, tailoring/recovery, saved CV editing, Job Match, PDF preview and sharing. Check light/dark appearance, the iOS keyboard, background/foreground recovery, and an edit followed by reopening the same CV. Expo Go does not register this app's custom native URL schemes, so production email-confirmation and password-recovery callbacks still require a development/standalone build with the already documented redirect configuration.
+
+Local verification commands:
+
+```powershell
+node .yarn/releases/yarn-4.19.0.cjs doctor
+node .yarn/releases/yarn-4.19.0.cjs expo install --check --yarn
+node .yarn/releases/yarn-4.19.0.cjs typecheck
+node .yarn/releases/yarn-4.19.0.cjs lint
+node .yarn/releases/yarn-4.19.0.cjs test
+node .yarn/releases/yarn-4.19.0.cjs bundle:web
+node .yarn/releases/yarn-4.19.0.cjs bundle:ios
+```
+
+The bundle commands export locally into ignored `dist/` subdirectories. An iOS JavaScript/Hermes bundle check on Windows is not an Xcode build or a test on a physical iPhone. Follow the [official incremental upgrade guide](https://docs.expo.dev/workflow/upgrading-expo-sdk-walkthrough/) for future SDK changes.
 
 ## Authentication and uploads
 

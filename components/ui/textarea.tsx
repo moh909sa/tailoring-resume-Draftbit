@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { TextInput, type TextInputProps } from 'react-native';
+import { TextInput, type TextInputProps, type TextInputInstance } from 'react-native';
 import { cn } from '@/lib/utils';
 
 function Textarea({
@@ -9,7 +9,7 @@ function Textarea({
   placeholderClassName,
   ...props
 }: TextInputProps & {
-  ref?: React.RefObject<TextInput>;
+  ref?: React.Ref<TextInputInstance>;
 }) {
   return (
     <TextInput
