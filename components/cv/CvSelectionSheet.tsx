@@ -58,7 +58,7 @@ export function CvSelectionSheet({
             accessibilityRole="button"
             accessibilityLabel={"Choose " + item.original_filename}
             accessibilityState={{ selected: selectedId === item.id, disabled: item.processing_status !== "ready" || item.recovery_required }}
-            className="active:opacity-70"
+            className="active:opacity-90"
           >
             <CvRow resume={item} selected={selectedId === item.id} />
           </Pressable>
@@ -80,7 +80,7 @@ export function CvSelectionSheet({
         ListEmptyComponent={
           loading ? (
             <View className="items-center gap-3 py-12">
-              <ActivityIndicator color={theme.colors.primary} />
+              <ActivityIndicator color={theme.colors.primaryEmphasis} />
               <Text className="text-body text-muted-foreground">Loading your CVs…</Text>
             </View>
           ) : !error ? (

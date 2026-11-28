@@ -26,6 +26,8 @@ module.exports = {
         primary: {
           DEFAULT: 'hsl(var(--primary) / <alpha-value>)',
           foreground: 'hsl(var(--primaryForeground) / <alpha-value>)',
+          pressed: 'hsl(var(--primaryPressed) / <alpha-value>)',
+          disabled: 'hsl(var(--primaryDisabled) / <alpha-value>)',
         },
         secondary: {
           DEFAULT: 'hsl(var(--secondary) / <alpha-value>)',
@@ -83,6 +85,14 @@ module.exports = {
         notification: {
           DEFAULT: 'hsl(var(--notification) / <alpha-value>)',
         },
+      },
+      // Filled actions and foreground accents need different contrast pairs.
+      textColor: {
+        primary: { DEFAULT: 'hsl(var(--primaryEmphasis) / <alpha-value>)' },
+        destructive: { DEFAULT: 'hsl(var(--destructiveEmphasis) / <alpha-value>)' },
+      },
+      borderColor: {
+        primary: { DEFAULT: 'hsl(var(--primaryEmphasis) / <alpha-value>)' },
       },
       borderWidth: {
         hairline: hairlineWidth(),

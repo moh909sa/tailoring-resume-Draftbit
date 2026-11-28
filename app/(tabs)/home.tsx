@@ -38,7 +38,7 @@ export default function HomeScreen() {
           onPress={() => router.navigate("/(tabs)/tailor")}
           accessibilityRole="button"
           accessibilityLabel="Tailor My CV"
-          className="rounded-3xl bg-primary p-6 active:opacity-90 web:focus-visible:outline-none web:focus-visible:ring-2 web:focus-visible:ring-ring web:focus-visible:ring-offset-2"
+          className="rounded-3xl bg-primary p-6 active:bg-primary-pressed web:focus-visible:outline-none web:focus-visible:ring-2 web:focus-visible:ring-ring web:focus-visible:ring-offset-2"
         >
           <View className="mb-9 flex-row items-start justify-between">
             <View className="h-12 w-12 items-center justify-center rounded-2xl bg-primary-foreground/15">
@@ -54,7 +54,7 @@ export default function HomeScreen() {
             </View>
           </View>
           <Text className="text-h2 tracking-tight text-primary-foreground">Tailor My CV</Text>
-          <Text className="text-body mt-2 max-w-xs leading-6 text-primary-foreground/80">
+          <Text className="text-body mt-2 max-w-xs leading-6 text-primary-foreground">
             Start with your CV and the role you want.
           </Text>
         </Pressable>

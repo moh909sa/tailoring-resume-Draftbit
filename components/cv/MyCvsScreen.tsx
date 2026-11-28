@@ -112,7 +112,7 @@ export default function MyCvsScreen() {
                 accessibilityLiveRegion="polite"
                 className="flex-row items-start gap-3 rounded-2xl border border-primary/15 bg-primary/5 p-4"
               >
-                <ActivityIndicator size="small" color={theme.colors.primary} />
+                <ActivityIndicator size="small" color={theme.colors.primaryEmphasis} />
                 <View className="flex-1 gap-1">
                   <Text className="text-h6 text-foreground">
                     {cv.uploadProgress.phase === "processing"
@@ -129,7 +129,7 @@ export default function MyCvsScreen() {
                 </View>
               </View>
             ) : null}
-            {cv.retryingId ? <View className="flex-row items-center gap-3 rounded-2xl bg-primary/5 p-4"><ActivityIndicator color={theme.colors.primary}/><Text className="flex-1 text-body text-foreground">Retrying processing of your saved original…</Text></View> : null}
+            {cv.retryingId ? <View className="flex-row items-center gap-3 rounded-2xl bg-primary/5 p-4"><ActivityIndicator color={theme.colors.primaryEmphasis}/><Text className="flex-1 text-body text-foreground">Retrying processing of your saved original…</Text></View> : null}
             {cv.deviceCopy ? <Notice tone="info" message={deviceLibraryMessage}/> : null}
             {cv.openingOriginalId ? <Text accessibilityLiveRegion="polite" className="text-body text-muted-foreground">Opening your original…</Text> : null}
             {cv.notice ? <Notice {...cv.notice} onDismiss={cv.dismissNotice} /> : null}
@@ -152,7 +152,7 @@ export default function MyCvsScreen() {
         ListEmptyComponent={
           authLoading || cv.loading ? (
             <View className="items-center gap-3 py-12">
-              <ActivityIndicator color={theme.colors.primary} />
+              <ActivityIndicator color={theme.colors.primaryEmphasis} />
               <Text className="text-body text-muted-foreground">
                 {authLoading ? "Restoring your account…" : "Loading your CVs…"}
               </Text>

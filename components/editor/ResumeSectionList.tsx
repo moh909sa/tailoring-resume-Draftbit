@@ -13,7 +13,7 @@ export function ResumeSectionList({sections,onOpen,onActions,onAdd}: {
 }) {
   return <View className="overflow-hidden rounded-2xl border border-border bg-card">
     {sections.map((section,index)=><View key={section.key} className={cn("flex-row items-center bg-card pl-4 pr-2",index > 0 && "border-t border-border")}>
-      <Pressable accessibilityRole="button" accessibilityLabel={`Edit ${section.label}`} accessibilityHint={`Opens the ${section.label} editor`} onPress={()=>onOpen(section.key)} className="min-h-[72px] min-w-0 flex-1 flex-row items-center gap-3 py-3 pr-2 active:opacity-60">
+      <Pressable accessibilityRole="button" accessibilityLabel={`Edit ${section.label}`} accessibilityHint={`Opens the ${section.label} editor`} onPress={()=>onOpen(section.key)} className="min-h-[72px] min-w-0 flex-1 flex-row items-center gap-3 py-3 pr-2 active:bg-secondary">
         <View className="min-w-0 flex-1 gap-1">
           <Text numberOfLines={section.custom ? 2 : 1} ellipsizeMode="tail" className="text-body font-semibold text-foreground">{section.label}</Text>
           <Text numberOfLines={1} ellipsizeMode="tail" className="text-caption leading-5 text-muted-foreground">{section.hidden ? "Hidden in PDF · " : ""}{sectionPreview(section)}</Text>

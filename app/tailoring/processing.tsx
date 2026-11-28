@@ -123,7 +123,7 @@ export default function TailoringProcessingScreen() {
           <View className="mt-8 gap-5">
             <View accessibilityLiveRegion="polite" className="flex-row items-center gap-2.5">
               {running ? (
-                <ActivityIndicator size="small" color={theme.colors.primary} />
+                <ActivityIndicator size="small" color={theme.colors.primaryEmphasis} />
               ) : (
                 <LucideIcon name="FileCheck" size={17} className="text-success" />
               )}

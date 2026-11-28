@@ -5,6 +5,7 @@ import { ActivityIndicator, Platform, Pressable, View } from "react-native";
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "@/lib/auth/AuthProvider";
+import { useTheme } from "@/theming/ThemeProvider";
 import { getEditorDocument } from "@/lib/editor/api";
 import { readEditorRoute } from "@/lib/editor/routes";
 import { loadEditorPdf, shareEditorPdf } from "@/lib/editor/pdf";
@@ -19,6 +20,7 @@ import Icon from "@/lib/icons/LucideIcon";
 type Preview = { ownerId: string; id: string; layout: EditorLayout | undefined; requestedRevision: number | undefined; title: string; deviceCopy?:boolean; pdf: EditorPdf };
 
 export default function CvPdfPreview() {
+  const { theme } = useTheme();
   const params = useLocalSearchParams<{ id?: string | string[]; revision?: string | string[]; returnTo?: string; returnToEditor?: string; editorReturnTo?: string; deviceCopy?:string }>();
   const route = readEditorRoute(params);
   const id = route.id;
@@ -139,7 +141,7 @@ export default function CvPdfPreview() {
         <View className="gap-2 border-t border-border px-4 py-3">
           {pdf && ownerId && id ? <PdfReadability key={pdf.uri} ownerId={ownerId} id={id} revision={pdf.revision} /> : null}
           {pdf && error ? <Text accessibilityRole="alert" className="text-body text-destructive">{error}</Text> : null}
-          <Button className="min-h-[44px] flex-row gap-2 rounded-xl" disabled={!pdf || loading || sharing} onPress={() => void download()}>{sharing ? <ActivityIndicator /> : <Icon name="Download" className="h-5 w-5 text-primary-foreground" />}<Text>{sharing ? "Opening…" : "Download PDF"}</Text></Button>
+          <Button className="min-h-[44px] flex-row gap-2 rounded-xl" disabled={!pdf || loading || sharing} onPress={() => void download()}>{sharing ? <ActivityIndicator color={theme.colors.primaryForeground} /> : <Icon name="Download" className="h-5 w-5 text-primary-foreground" />}<Text>{sharing ? "Opening…" : "Download PDF"}</Text></Button>
           <Text className="text-center text-caption text-muted-foreground">{Platform.OS === "ios" ? "Choose Save to Files in the share sheet, or share your CV directly." : "Downloads the same saved document shown in this preview."}</Text>
         </View>
       </View>

@@ -101,7 +101,7 @@ export default function TailorScreen() {
             >
               <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/5">
                 {cv.loading || authLoading ? (
-                  <ActivityIndicator size="small" color={theme.colors.primary} />
+                  <ActivityIndicator size="small" color={theme.colors.primaryEmphasis} />
                 ) : (
                   <LucideIcon name="FileText" size={22} className="text-primary" />
                 )}

@@ -189,7 +189,7 @@ export default function TailoringReviewScreen() {
         <View className="gap-5 px-6 pt-8">
           {authLoading || busy ? (
             <View className="flex-row items-center gap-3">
-              <ActivityIndicator color={theme.colors.primary} />
+              <ActivityIndicator color={theme.colors.primaryEmphasis} />
               <Text className="text-body text-muted-foreground">Loading your review…</Text>
             </View>
           ) : (
@@ -596,7 +596,7 @@ export default function TailoringReviewScreen() {
             </View>
             {busy ? (
               <View accessibilityLiveRegion="polite" className="flex-row items-center gap-2.5">
-                <ActivityIndicator size="small" color={theme.colors.primary} />
+                <ActivityIndicator size="small" color={theme.colors.primaryEmphasis} />
                 <Text className="text-caption flex-1 leading-5 text-muted-foreground">
                   {activityLabel}
                 </Text>

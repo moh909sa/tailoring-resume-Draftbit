@@ -90,7 +90,7 @@ Railway's `CORS_ORIGINS` must include the exact browser origins, preserving any 
 - `lib/auth/` and `lib/supabase.ts`: authentication
 - `lib/cv/`: typed responses, file validation, platform adapters, requests, and screen state
 - `app/tailoring/`, `components/tailoring/`, and `lib/tailoring/`: processing, preview review, and owner-scoped workflow state
-- `theming/`: shared light/dark colors and typography
+- `theming/`: shared light/dark colors and typography. Blue action fills and blue foreground accents use separate contrast pairs. The CV/PDF palette is independent of the app theme.
 
 ## Tailoring status
 

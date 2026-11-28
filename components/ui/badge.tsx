@@ -9,7 +9,7 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: 'border-transparent bg-primary web:hover:opacity-80 active:opacity-80',
+        default: 'border-transparent bg-primary web:hover:bg-primary-pressed active:bg-primary-pressed',
         secondary: 'border-transparent bg-secondary web:hover:opacity-80 active:opacity-80',
         destructive: 'border-transparent bg-destructive web:hover:opacity-80 active:opacity-80',
         success: 'border-transparent bg-success web:hover:opacity-80 active:opacity-80',

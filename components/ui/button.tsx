@@ -9,7 +9,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-primary web:hover:opacity-90 active:opacity-90',
+        default: 'bg-primary web:hover:bg-primary-pressed active:bg-primary-pressed',
         destructive: 'bg-destructive web:hover:opacity-90 active:opacity-90',
         success: 'bg-success web:hover:opacity-90 active:opacity-90',
         warning: 'bg-warning web:hover:opacity-90 active:opacity-90',
@@ -61,13 +61,15 @@ const buttonTextVariants = cva('web:whitespace-nowrap text-button web:transition
 type ButtonProps = React.ComponentProps<typeof Pressable> & VariantProps<typeof buttonVariants>;
 
 function Button({ ref, className, variant, size, ...props }: ButtonProps) {
+  const disabledPrimary = props.disabled && (variant === undefined || variant === 'default');
   return (
     <TextClassContext.Provider
       value={buttonTextVariants({ variant, size, className: 'web:pointer-events-none' })}>
       <Pressable
         className={cn(
-          props.disabled && 'opacity-50 web:pointer-events-none',
-          buttonVariants({ variant, size, className })
+          props.disabled && 'web:pointer-events-none',
+          props.disabled && !disabledPrimary && 'opacity-50',
+          buttonVariants({ variant, size, className: cn(disabledPrimary && 'bg-primary-disabled', className) })
         )}
         ref={ref}
         role="button"

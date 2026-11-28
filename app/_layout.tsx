@@ -71,7 +71,7 @@ function RootContent() {
         border: theme.colors.border ?? baseColors.border,
         card: theme.colors.card ?? baseColors.card,
         notification: theme.colors.destructive ?? baseColors.notification,
-        primary: theme.colors.primary ?? baseColors.primary,
+        primary: theme.colors.primaryEmphasis ?? baseColors.primary,
         text: theme.colors.foreground ?? baseColors.text,
       },
     };

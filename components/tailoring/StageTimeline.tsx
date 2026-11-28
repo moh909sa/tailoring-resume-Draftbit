@@ -53,7 +53,7 @@ function StageRow({
             {status === "completed" ? (
               <LucideIcon name="Check" size={15} className="text-success" />
             ) : status === "running" ? (
-              <ActivityIndicator size="small" color={theme.colors.primary} animating={!reduced} />
+              <ActivityIndicator size="small" color={theme.colors.primaryEmphasis} animating={!reduced} />
             ) : (
               <Text className="text-caption text-muted-foreground">{number}</Text>
             )}

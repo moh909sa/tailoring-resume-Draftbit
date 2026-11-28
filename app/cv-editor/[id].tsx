@@ -153,7 +153,7 @@ export default function CvEditorScreen() {
             <CvPreviewSurface key={rendererAttempt} resume={editor.resume} layout={layout} pdf={displayed.pdf} pendingPdf={displayed.pendingPdf} onViewerReady={displayed.onViewerReady} error={null} editable={false} onSectionPress={openSection} onError={()=>setViewError(true)} onRetry={()=>{setViewError(false);setRendererAttempt(n=>n+1);}}/>
             {!displayed.ready && !pdfError && !editor.problem && !editor.refreshError && !viewError ? <View testID="preview-updating-overlay" pointerEvents="none" className="absolute inset-0 z-10 items-center justify-center">
               <View accessible accessibilityRole="progressbar" accessibilityLabel="Updating preview…" accessibilityLiveRegion="polite" className="flex-row items-center gap-2 rounded-full border border-border bg-background px-4 py-2.5 shadow-sm">
-                <ActivityIndicator size="small" color={theme.colors.primary}/><Text className="text-caption font-medium text-foreground">Updating preview…</Text>
+                <ActivityIndicator size="small" color={theme.colors.primaryEmphasis}/><Text className="text-caption font-medium text-foreground">Updating preview…</Text>
               </View>
             </View>:null}
             {viewError?<View className="gap-2 border-t border-border bg-background px-4 py-2"><Text className="text-caption text-muted-foreground">The PDF viewer could not display this file.</Text><Button variant="outline" onPress={()=>{setViewError(false);setRendererAttempt(n=>n+1);}}><Text>Retry viewer</Text></Button></View>:null}

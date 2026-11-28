@@ -344,7 +344,7 @@ export function KeywordOption({
       {attestation ? (
         <Text
           className="text-body text-muted-foreground"
-          style={{ color: selected ? theme.colors.primary : theme.colors.mutedForeground }}
+          style={{ color: selected ? theme.colors.primaryEmphasis : theme.colors.mutedForeground }}
         >
           I have this
         </Text>

@@ -16,6 +16,9 @@ export interface Theme {
     popoverForeground?: string;
     primary?: string;
     primaryForeground?: string;
+    primaryEmphasis?: string;
+    primaryPressed?: string;
+    primaryDisabled?: string;
     secondary?: string;
     secondaryForeground?: string;
     tertiary?: string;
@@ -26,6 +29,7 @@ export interface Theme {
     accentForeground?: string;
     destructive?: string;
     destructiveForeground?: string;
+    destructiveEmphasis?: string;
     highlightMatched?: string;
     highlightMatchedForeground?: string;
     highlightAdded?: string;

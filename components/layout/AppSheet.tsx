@@ -34,7 +34,7 @@ export function AppSheet({
       <ThemeProvider key={theme.name} initialThemeName={theme.name} themes={[theme]}>
         <BrowserSafeArea>
           <SafeAreaView edges={presentation === "actions" ? ["left","right"] : undefined} className={cn("flex-1",presentation === "actions" ? "bg-transparent" : "bg-background")}>
-            {presentation === "actions" ? <Pressable accessibilityLabel={dismissLabel} onPress={onClose} className={cn("absolute inset-0",theme.name === "dark" ? "bg-background/80" : "bg-overlay/40")}/> : null}
+            {presentation === "actions" ? <Pressable accessibilityLabel={dismissLabel} onPress={onClose} className={cn("absolute inset-0",theme.name === "dark" ? "bg-overlay/80" : "bg-overlay/40")}/> : null}
             <View pointerEvents="box-none" className={cn("w-full max-w-xl flex-1 self-center",presentation === "actions" && "justify-end")}>{children}</View>
           </SafeAreaView>
         </BrowserSafeArea>
