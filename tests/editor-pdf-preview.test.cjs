@@ -26,7 +26,30 @@ test('a newer formatting generation waits for the previous serialized export bef
 });
 
 test('late PDF responses never replace newer edits and PDF retrieval retry does not save again',async(t)=>{
- const requests=[];const h=harness({load:(target,signal)=>new Promise((resolve,reject)=>requests.push({target,signal,resolve,reject}))});t.after(()=>h.controller.dispose());h.controller.update(input());await wait(12);h.controller.update(input({layout:{template:'swiss-two-column'}}));await wait(35);assert.equal(requests[0].signal.aborted,true);requests[1].reject(Error('Railway unavailable'));await wait(5);assert.match(h.controller.snapshot.error,/Railway unavailable/);h.controller.retry();await wait(10);assert.equal(h.saves.length,2);const newest={uri:'file:///latest.pdf',revision:3,dispose:async()=>{}};requests[2].resolve(newest);requests[0].resolve({uri:'file:///old.pdf',revision:2,dispose:async()=>h.disposed.push(2)});await wait(5);assert.equal(h.controller.snapshot.pdf,newest);assert.deepEqual(h.disposed,[2]);
+ const requests=[];
+ const h=harness({load:(target,signal)=>new Promise((resolve,reject)=>requests.push({target,signal,resolve,reject}))});
+ t.after(()=>h.controller.dispose());
+ h.controller.update(input());
+ // Start the second edit only after the first PDF request is in flight.
+ await until(()=>requests.length >= 1);
+ h.controller.update(input({layout:{template:'swiss-two-column'}}));
+ await until(()=>requests.length >= 2);
+ assert.equal(requests[0].signal.aborted,true);
+ requests[1].reject(Error('Railway unavailable'));
+ await until(()=>h.controller.snapshot.error);
+ assert.match(h.controller.snapshot.error,/Railway unavailable/);
+
+ h.controller.retry();
+ await until(()=>requests.length >= 3);
+ assert.equal(h.saves.length,2);
+ assert.deepEqual(requests.map(({target})=>target.revision),[2,3,3]);
+ const newest={uri:'file:///latest.pdf',revision:3,dispose:async()=>{}};
+ requests[2].resolve(newest);
+ await until(()=>h.controller.snapshot.pdf);
+ requests[0].resolve({uri:'file:///old.pdf',revision:2,dispose:async()=>h.disposed.push(2)});
+ await until(()=>h.disposed.length);
+ assert.equal(h.controller.snapshot.pdf,newest);
+ assert.deepEqual(h.disposed,[2]);
 });
 
 test('save conflict keeps the old PDF and selected layout; explicit recovery retries saving before requesting any PDF',async(t)=>{
