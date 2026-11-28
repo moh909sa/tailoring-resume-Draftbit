@@ -1,5 +1,7 @@
 # Product decisions
 
+- The app uses a shared Inter type scale, neutral bordered surfaces, and restrained blue emphasis across both themes. Document typography and rendering remain independent.
+
 - Mobile AI processing requires an explicit account-level choice tied to the current provider disclosure. Saved CVs stay available after refusal.
 
 - Confirmation and password reset links use device-bound verification, with a temporary password reset session isolated from the signed-in CV account.

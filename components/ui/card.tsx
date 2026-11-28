@@ -12,7 +12,7 @@ function Card({
   return (
     <View
       className={cn(
-        'rounded-lg border border-border bg-card shadow-sm shadow-foreground/10',
+        'rounded-2xl border border-border bg-card',
         className
       )}
       {...props}
@@ -26,7 +26,7 @@ function CardHeader({
 }: ViewProps & {
   ref?: React.Ref<ViewInstance>;
 }) {
-  return <View className={cn('flex flex-col space-y-1.5 p-6', className)} {...props} />;
+  return <View className={cn('flex flex-col gap-2 p-5', className)} {...props} />;
 }
 
 function CardTitle({
@@ -39,7 +39,7 @@ function CardTitle({
     <Text
       role="heading"
       aria-level={3}
-      className={cn('text-h3 leading-none tracking-tight text-card-foreground', className)}
+      className={cn('text-h3 text-card-foreground', className)}
       {...props}
     />
   );
@@ -51,7 +51,7 @@ function CardDescription({
 }: TextProps & {
   ref?: React.Ref<TextInstance>;
 }) {
-  return <Text className={cn('text-sm text-muted-foreground', className)} {...props} />;
+  return <Text className={cn('text-body text-muted-foreground', className)} {...props} />;
 }
 
 function CardContent({
@@ -62,7 +62,7 @@ function CardContent({
 }) {
   return (
     <TextClassContext.Provider value="text-card-foreground">
-      <View className={cn('p-6 pt-0', className)} {...props} />
+      <View className={cn('p-5 pt-0', className)} {...props} />
     </TextClassContext.Provider>
   );
 }
@@ -73,7 +73,7 @@ function CardFooter({
 }: ViewProps & {
   ref?: React.Ref<ViewInstance>;
 }) {
-  return <View className={cn('flex flex-row items-center p-6 pt-0', className)} {...props} />;
+  return <View className={cn('flex flex-row items-center p-5 pt-0', className)} {...props} />;
 }
 
 export { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle };

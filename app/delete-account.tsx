@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ScrollView, View } from "react-native";
+import { Platform, ScrollView, View } from "react-native";
 import { router } from "expo-router";
 import { AppScreen } from "@/components/layout/AppScreen";
 import { Notice } from "@/components/cv/Notice";
@@ -25,9 +25,9 @@ export default function DeleteAccountScreen() {
   return <AppScreen>
     <View className="min-h-16 flex-row items-center gap-2 px-4 py-3">
       <Button accessibilityLabel="Go back" variant="ghost" size="icon" onPress={back} disabled={busy}><LucideIcon name="ChevronLeft" size={22} className="text-foreground" /></Button>
-      <Text accessibilityRole="header" className="text-h2 text-foreground">Delete account</Text>
+      <Text accessibilityRole="header" className="text-h2 min-w-0 flex-1 text-foreground">Delete account</Text>
     </View>
-    <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="gap-5 px-6 pb-10 pt-4">
+    <ScrollView automaticallyAdjustKeyboardInsets={Platform.OS === "ios"} keyboardShouldPersistTaps="handled" contentContainerClassName="gap-5 px-5 pb-10 pt-4">
       {session?.user ? <>
         <Text className="text-body text-foreground">{session.user.email}</Text>
         <Text className="text-body leading-6 text-muted-foreground">This permanently removes your account, original files, saved CVs, drafts and job details. Active processing will stop. This can’t be undone.</Text>

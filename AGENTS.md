@@ -15,6 +15,8 @@ This file describes this app's stack, structure, and conventions. **Keep it upda
 
 Keep colors and typography centralized in the app's existing theme setup (Tailwind config, theme files, or CSS variables) and use them through NativeWind classes — never hardcode per screen. When changing colors/typography, update the central definitions. Support both light and dark with readable contrast if the app supports both. Use the primary fill token for buttons and the primary emphasis token for raw text, icon, and selection colors; NativeWind maps these roles separately. Document colors have their own theme.
 
+The app uses one Inter type scale across light and dark in `theming/typography.ts`. Use the shared body, caption, and heading roles, with wrap and minimum heights for controls that need to grow with text.
+
 ## Conventions
 
 - **Reuse first:** use the app's existing component, icon, and styling libraries and patterns before adding new ones. Check `package.json` and existing components before introducing a dependency.

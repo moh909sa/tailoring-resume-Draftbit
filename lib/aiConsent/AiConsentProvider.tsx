@@ -119,9 +119,9 @@ export function AiConsentProvider({ children }: { children: ReactNode }) {
         >
           <ScrollView
             accessibilityViewIsModal
-            className="grow-0 rounded-t-3xl border border-border bg-card"
+            className="grow-0 rounded-t-2xl border border-border bg-popover"
             style={{ maxHeight: height * 0.75 }}
-            contentContainerClassName="gap-4 px-6 pb-6 pt-5"
+            contentContainerClassName="gap-4 px-5 pb-10 pt-5"
           >
             <Text accessibilityRole="header" className="text-h4 text-foreground">
               {visible.request.start ? "Allow AI processing?" : "AI permissions"}

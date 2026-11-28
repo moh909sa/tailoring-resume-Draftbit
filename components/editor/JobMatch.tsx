@@ -60,7 +60,7 @@ export function JobMatch({ section = "overview", analysis, revision, dirty, load
   const missing = [...new Set(analysis?.missing_keywords ?? [])];
   const recommendations = overviewRecommendations(score?.recommendations ?? [], missing);
   const profileKey = ["personalInfo", "personalInformation"].find(key => isJsonObject(savedResume?.[key]) && ["title", "professionalTitle", "professional_title"].some(field => typeof (savedResume?.[key] as JsonObject)?.[field] === "string"));
-  const bar = (label: string, value: number | null) => <View accessible accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={value === null ? { text: "Unavailable" } : { min: 0, max: 100, now: value, text: value + "%" }} className="h-1.5 w-full overflow-hidden border border-foreground/40 bg-background">
+  const bar = (label: string, value: number | null) => <View accessible accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={value === null ? { text: "Unavailable" } : { min: 0, max: 100, now: value, text: value + "%" }} className="h-1.5 w-full overflow-hidden rounded-full border border-input bg-background">
     {value !== null && value > 0 ? <View testID="score-bar-fill" className={"h-full " + tone(value).fill} style={{ width: (Math.min(100, Math.max(0, value)) + "%") as DimensionValue }} /> : null}
   </View>;
   const bullets = (items: string[]) => <View className="gap-2">{items.map((item, index) => <View key={index + "-" + item} className="flex-row items-start gap-2"><Text className="text-body leading-6 text-foreground">•</Text><Text className="min-w-0 flex-1 text-body leading-6 text-foreground">{item}</Text></View>)}</View>;
@@ -77,11 +77,11 @@ export function JobMatch({ section = "overview", analysis, revision, dirty, load
 
   return <View className="gap-3">
     {section === "overview" ? <>
-      <View className="gap-5 rounded border border-foreground/25 bg-card p-4">
+      <View className="gap-5 rounded-2xl border border-border bg-card p-4">
         {/* Keep child slots stable: the loading status must not become the themed score bar. */}
         <View className="gap-3">
-          <View className="flex-row items-center justify-between gap-2">
-            <Text accessibilityRole="header" className="min-w-0 flex-1 text-h5 leading-6 text-foreground">ATS Score Breakdown</Text>
+          <View className="flex-row flex-wrap items-center justify-between gap-2">
+            <Text accessibilityRole="header" className="min-w-[125px] flex-1 text-h5 leading-6 text-foreground">ATS Score Breakdown</Text>
             {showBreakdown ? <View className="shrink-0 flex-row items-baseline gap-1" accessibilityLabel={overall === null ? "Overall score unavailable" : "Overall score " + overall + " out of 100"}>
               <Text className={"text-h3 " + tone(overall).text}>{overall === null ? "Unavailable" : overall}</Text>{overall !== null ? <Text className="text-caption text-muted-foreground">/ 100</Text> : null}
             </View> : null}
@@ -106,7 +106,7 @@ export function JobMatch({ section = "overview", analysis, revision, dirty, load
           {recommendations.length > 0 ? <View className="gap-3">{recommendations.map(item => <View key={item.text} className="gap-1"><View className="flex-row items-start gap-2"><Text className="text-body leading-6 text-foreground">•</Text><Text className="min-w-0 flex-1 text-body leading-6 text-foreground">{item.text}</Text></View>{item.headline && profileKey ? <Button variant="ghost" size="sm" className="min-h-11 native:min-h-[44px] self-start px-0" onPress={() => onEdit(profileKey)}><Text className="text-caption text-primary">Edit headline</Text></Button> : null}</View>)}</View> : <Text className="text-body leading-6 text-muted-foreground">{score ? "No additional suggestions." : "No recommendations yet."}</Text>}
         </View></> : null}
       </View>
-      <View className="overflow-hidden rounded border border-border bg-card">
+      <View className="overflow-hidden rounded-2xl border border-border bg-card">
         <Pressable accessibilityRole="button" accessibilityLabel="About Job Match" accessibilityState={{ expanded: showHelp }} onPress={() => setShowHelp(value => !value)} className="min-h-12 flex-row items-center gap-2 bg-card px-4 py-3"><Text className="flex-1 text-h6 text-foreground">About Job Match</Text><LucideIcon name={showHelp ? "ChevronUp" : "ChevronDown"} size={17} className="text-muted-foreground" /></Pressable>
         {showHelp ? <View className="gap-4 border-t border-border px-4 py-4"><Text className="text-body leading-6 text-foreground">Job Match compares your resume with the job description to show where your skills and experience align. Scores are estimates and don’t predict an employer’s decision.</Text>{bullets(tips)}</View> : null}
       </View>

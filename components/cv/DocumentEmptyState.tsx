@@ -15,15 +15,15 @@ export function DocumentEmptyState({
   action?: ReactNode;
 }) {
   return (
-    <View className="items-center px-6 py-12">
-      <View className="mb-6 h-20 w-20 items-center justify-center rounded-3xl bg-primary/5">
-        <LucideIcon name={icon} size={34} strokeWidth={1.35} className="text-primary" />
+    <View className="items-center rounded-2xl border border-border bg-card px-5 py-9">
+      <View className="mb-4 h-14 w-14 items-center justify-center rounded-2xl border border-border bg-background">
+        <LucideIcon name={icon} size={26} strokeWidth={1.6} className="text-foreground" />
       </View>
       <Text className="text-h3 text-center tracking-tight text-foreground">{title}</Text>
-      <Text className="text-body mt-3 max-w-xs text-center leading-6 text-muted-foreground">
+      <Text className="text-body mt-2 max-w-xs text-center text-muted-foreground">
         {description}
       </Text>
-      {action ? <View className="mt-6">{action}</View> : null}
+      {action ? <View className="mt-5 max-w-full">{action}</View> : null}
     </View>
   );
 }

@@ -1,4 +1,5 @@
-import { Theme } from "../Theme";
+import type { Theme } from "../Theme";
+import { appTypography } from "../typography";
 
 const lightTheme: Theme = {
   name: "light",
@@ -41,45 +42,7 @@ const lightTheme: Theme = {
     ring: "hsl(216.52 92.93% 38.82%)",
     overlay: "hsl(0 0% 0%)",
   },
-  typography: {
-    editorTitle: {fontSize:"17px",fontFamily:"Inter_600SemiBold"},
-    h1: {
-      fontSize: "36px",
-      fontFamily: "Inter_700Bold",
-    },
-    h2: {
-      fontSize: "24px",
-      fontFamily: "Inter_700Bold",
-    },
-    h3: {
-      fontSize: "20px",
-      fontFamily: "Inter_600SemiBold",
-    },
-    h4: {
-      fontSize: "18px",
-      fontFamily: "Inter_600SemiBold",
-    },
-    h5: {
-      fontSize: "16px",
-      fontFamily: "Inter_500Medium",
-    },
-    h6: {
-      fontSize: "14px",
-      fontFamily: "Inter_500Medium",
-    },
-    body: {
-      fontSize: "15px",
-      fontFamily: "Inter_400Regular",
-    },
-    caption: {
-      fontSize: "12px",
-      fontFamily: "Inter_400Regular",
-    },
-    button: {
-      fontSize: "16px",
-      fontFamily: "Inter_500Medium",
-    },
-  },
+  typography: appTypography,
 };
 
 export default lightTheme;

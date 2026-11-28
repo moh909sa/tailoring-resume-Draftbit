@@ -27,9 +27,9 @@ export default function LegalScreen() {
   return <AppScreen>
     <View className="min-h-16 flex-row items-center gap-2 px-4 py-3">
       <Button accessibilityLabel="Go back" variant="ghost" size="icon" onPress={back}><LucideIcon name="ChevronLeft" size={22} className="text-foreground" /></Button>
-      <Text accessibilityRole="header" className="text-h2 text-foreground">{title}</Text>
+      <Text accessibilityRole="header" className="text-h2 min-w-0 flex-1 text-foreground">{title}</Text>
     </View>
-    <ScrollView contentContainerClassName="gap-6 px-6 pb-10 pt-4">
+    <ScrollView contentContainerClassName="gap-6 px-5 pb-10 pt-4">
       {document !== "support" && !facts?.legal_approved ? <Notice tone="info" message="Draft — business details and policy approval are pending." /> : null}
       {!facts && !error ? <ActivityIndicator /> : null}
       {error ? <><Notice tone="error" message={error} /><Button variant="outline" onPress={() => setAttempt(value => value + 1)}><Text>Try again</Text></Button></> : null}

@@ -14,7 +14,7 @@ function Textarea({
   return (
     <TextInput
       className={cn(
-        'native:text-lg text-body native:leading-[1.25] min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2  text-foreground placeholder:text-muted-foreground web:flex web:ring-offset-background web:focus-visible:outline-none web:focus-visible:ring-2 web:focus-visible:ring-ring web:focus-visible:ring-offset-2 lg:text-sm',
+        'min-h-20 w-full rounded-xl border border-input bg-background px-3 py-3 text-body text-foreground focus:border-ring placeholder:text-muted-foreground web:flex web:ring-offset-background web:focus-visible:outline-none web:focus-visible:ring-2 web:focus-visible:ring-ring web:focus-visible:ring-offset-2',
         props.editable === false && 'opacity-50 web:cursor-not-allowed',
         className
       )}

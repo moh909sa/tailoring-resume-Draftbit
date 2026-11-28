@@ -65,7 +65,7 @@ export default function MyCvsScreen() {
             onPress={chooseFile}
             disabled={busy || authLoading || !!authError}
             accessibilityLabel="Upload CV. Choose a PDF or DOCX file, up to 4 megabytes."
-            className="h-11 gap-2 rounded-xl px-4"
+            className="min-h-11 gap-2 rounded-xl px-4"
           >
             {busy ? (
               <ActivityIndicator size="small" color={theme.colors.primaryForeground} />
@@ -95,7 +95,7 @@ export default function MyCvsScreen() {
             }
           />
         )}
-        contentContainerClassName="px-6 pb-8"
+        contentContainerClassName="px-5 pb-8"
         showsVerticalScrollIndicator={false}
         refreshing={signedIn && cv.refreshing}
         onRefresh={signedIn ? () => void cv.refresh() : undefined}
@@ -110,7 +110,7 @@ export default function MyCvsScreen() {
             {cv.uploadProgress ? (
               <View
                 accessibilityLiveRegion="polite"
-                className="flex-row items-start gap-3 rounded-2xl border border-primary/15 bg-primary/5 p-4"
+                className="flex-row items-start gap-3 rounded-2xl border border-border bg-card p-4"
               >
                 <ActivityIndicator size="small" color={theme.colors.primaryEmphasis} />
                 <View className="flex-1 gap-1">
@@ -200,7 +200,7 @@ export default function MyCvsScreen() {
               disabled={!!cv.deletingId}
               accessibilityState={{ busy: !!cv.deletingId }}
               onPress={() => void confirmDelete()}
-              className="h-12 gap-2 rounded-xl"
+              className="min-h-12 gap-2 rounded-xl"
             >
               {cv.deletingId ? (
                 <ActivityIndicator size="small" color={theme.colors.destructiveForeground} />

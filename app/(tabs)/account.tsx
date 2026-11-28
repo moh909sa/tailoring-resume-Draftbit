@@ -75,10 +75,10 @@ function AccountDetails({ ownerId, email }: { ownerId: string; email?: string })
   }
 
   return (
-    <View className="gap-5">
-      <View className="flex-row items-center gap-4 rounded-2xl border border-border bg-card p-5">
-        <View className="h-11 w-11 items-center justify-center rounded-xl bg-secondary">
-          <LucideIcon name="UserRound" size={20} className="text-primary" />
+    <View className="gap-4">
+      <View className="flex-row items-center gap-4 rounded-2xl border border-border bg-card p-4">
+        <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-background">
+          <LucideIcon name="UserRound" size={20} strokeWidth={1.8} className="text-foreground" />
         </View>
         <View className="min-w-0 flex-1 gap-1">
           <Text className="text-caption text-muted-foreground">Signed-in email</Text>
@@ -87,7 +87,7 @@ function AccountDetails({ ownerId, email }: { ownerId: string; email?: string })
       </View>
       {changed ? <Notice tone="success" message="Your password has been changed." /> : null}
       {editing ? (
-        <View className="gap-4 rounded-2xl border border-border bg-card p-5">
+        <View className="gap-4 rounded-2xl border border-border bg-card p-4">
           <Text accessibilityRole="header" className="text-h4 text-foreground">Change password</Text>
           <View className="gap-2">
             <Text className="text-h6 text-foreground">Current password</Text>
@@ -138,7 +138,7 @@ export default function AccountScreen() {
     <AppScreen>
       <ScreenHeader title="My Account" />
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="px-6 pb-12 pt-3">
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="px-5 pb-12 pt-3">
           {loading ? (
             <View className="flex-row items-center gap-3" accessibilityLiveRegion="polite">
               <ActivityIndicator /><Text className="text-body text-muted-foreground">Opening your account…</Text>

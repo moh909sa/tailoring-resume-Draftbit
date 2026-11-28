@@ -85,12 +85,12 @@ export default function TailorScreen() {
         <ScrollView
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
-          contentContainerClassName="px-6 pb-8 pt-3"
+          contentContainerClassName="px-5 pb-8 pt-3"
         >
-          <Text className="text-body mb-8 leading-6 text-muted-foreground">
+          <Text className="text-body mb-7 text-muted-foreground">
             Bring your experience and your next opportunity together.
           </Text>
-          <View className="mb-8 gap-3">
+          <View className="mb-7 gap-3">
             <Text className="text-h4 text-foreground">Your CV</Text>
             <Pressable
               onPress={() => setChoosing(true)}
@@ -99,14 +99,14 @@ export default function TailorScreen() {
               accessibilityLabel="Choose an uploaded CV"
               className="flex-row items-center gap-3 rounded-2xl border border-border bg-card p-4 active:bg-secondary"
             >
-              <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/5">
+              <View className="h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-background">
                 {cv.loading || authLoading ? (
                   <ActivityIndicator size="small" color={theme.colors.primaryEmphasis} />
                 ) : (
-                  <LucideIcon name="FileText" size={22} className="text-primary" />
+                  <LucideIcon name="FileText" size={20} strokeWidth={1.8} className="text-foreground" />
                 )}
               </View>
-              <View className="flex-1 gap-1">
+              <View className="min-w-0 flex-1 gap-1">
                 <Text className="text-h5 text-foreground" numberOfLines={2}>
                   {selected?.display_name ?? selected?.original_filename ?? "Choose a CV"}
                 </Text>
@@ -133,7 +133,7 @@ export default function TailorScreen() {
                 </Button>
               </View>
             ) : null}
-            <Pressable onPress={goToMyCvs} accessibilityRole="button" className="self-start py-2">
+            <Pressable onPress={goToMyCvs} accessibilityRole="button" className="min-h-11 justify-center self-start py-2">
               <Text className="text-h6 text-primary">
                 {ownerId ? "Upload another CV" : "Sign in and upload a CV"}
               </Text>
@@ -151,7 +151,7 @@ export default function TailorScreen() {
               editable={!form.loading}
               placeholder="Paste the job description here…"
               numberOfLines={8}
-              className="min-h-56 rounded-2xl p-4 leading-6"
+              className="min-h-48 rounded-xl p-4"
             />
             <View className="flex-row justify-between gap-3">
               <Text className="flex-1 text-caption text-muted-foreground">
@@ -162,7 +162,7 @@ export default function TailorScreen() {
               </Text>
             </View>
           </View>
-          <View className="mt-8 gap-3">
+          <View className="mt-7 gap-3">
             {tailoring.jobConnectionError && tailoring.status !== "running" ? (
               <View className="gap-3">
                 <Notice tone="info" message={tailoring.jobConnectionError} />
@@ -185,7 +185,7 @@ export default function TailorScreen() {
                     params: { tailoringId: tailoring.tailoringId ?? "" },
                   })
                 }
-                className="h-12 gap-2 rounded-2xl"
+                className="min-h-12 gap-2 rounded-xl"
               >
                 <LucideIcon name="FileCheck" size={18} className="text-primary" />
                 <Text>Continue your review</Text>
@@ -197,7 +197,7 @@ export default function TailorScreen() {
               accessibilityLabel={
                 tailoring.status === "running" ? "View tailoring progress" : existing ? tailoring.saved ? "Open saved CV" : "Continue review" : "Tailor My CV"
               }
-              className="h-14 gap-2 rounded-2xl"
+              className="min-h-14 gap-2 rounded-xl"
             >
               <LucideIcon name="Sparkles" size={19} className="text-primary-foreground" />
               <Text>{tailoring.status === "running" ? "View progress" : existing ? tailoring.saved ? "Open saved CV" : "Continue review" : "Tailor My CV"}</Text>

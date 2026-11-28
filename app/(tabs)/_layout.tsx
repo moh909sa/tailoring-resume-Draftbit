@@ -1,9 +1,25 @@
 import { Tabs } from "expo-router";
+import type { ComponentProps } from "react";
+import { View } from "react-native";
 import { useTheme } from "@/theming/ThemeProvider";
-import LucideIcon from "@/lib/icons/LucideIcon";
+import LucideIcon, { type IconName } from "@/lib/icons/LucideIcon";
+import { cn } from "@/lib/utils";
+
+function TabGlyph({ name, color, focused }: {
+  name: IconName;
+  color: ComponentProps<typeof LucideIcon>["color"];
+  focused: boolean;
+}) {
+  return (
+    <View className={cn("h-6 w-10 items-center justify-center rounded-lg", focused ? "bg-primary/10" : "bg-card")}>
+      <LucideIcon name={name} size={20} color={color} strokeWidth={focused ? 2 : 1.7} />
+    </View>
+  );
+}
 
 export default function TabsLayout() {
   const { theme } = useTheme();
+  const tabLabel = theme.typography.tabLabel;
   return (
     <Tabs
       screenOptions={{
@@ -14,9 +30,9 @@ export default function TabsLayout() {
         tabBarLabelPosition: "below-icon",
         tabBarIconStyle: { height: 24 },
         tabBarLabelStyle: {
-          fontFamily: theme.typography.h6?.fontFamily,
-          fontSize: parseFloat(theme.typography.caption?.fontSize ?? "12"),
-          lineHeight: 14,
+          fontFamily: tabLabel?.fontFamily,
+          fontSize: parseFloat(tabLabel?.fontSize ?? "12"),
+          lineHeight: parseFloat(tabLabel?.lineHeight ?? "16"),
           flexShrink: 0,
         },
         tabBarStyle: {
@@ -31,7 +47,7 @@ export default function TabsLayout() {
         options={{
           title: "Home",
           tabBarIcon: ({ color, focused }) => (
-            <LucideIcon name="House" size={23} color={color} strokeWidth={focused ? 2 : 1.6} />
+            <TabGlyph name="House" color={color} focused={focused} />
           ),
         }}
       />
@@ -40,7 +56,7 @@ export default function TabsLayout() {
         options={{
           title: "Tailor",
           tabBarIcon: ({ color, focused }) => (
-            <LucideIcon name="Sparkles" size={23} color={color} strokeWidth={focused ? 2 : 1.6} />
+            <TabGlyph name="Sparkles" color={color} focused={focused} />
           ),
         }}
       />
@@ -49,7 +65,7 @@ export default function TabsLayout() {
         options={{
           title: "Library",
           tabBarIcon: ({ color, focused }) => (
-            <LucideIcon name="FolderOpen" size={23} color={color} strokeWidth={focused ? 2 : 1.6} />
+            <TabGlyph name="FolderOpen" color={color} focused={focused} />
           ),
         }}
       />
@@ -58,7 +74,7 @@ export default function TabsLayout() {
         options={{
           title: "My Account",
           tabBarIcon: ({ color, focused }) => (
-            <LucideIcon name="UserRound" size={23} color={color} strokeWidth={focused ? 2 : 1.6} />
+            <TabGlyph name="UserRound" color={color} focused={focused} />
           ),
         }}
       />

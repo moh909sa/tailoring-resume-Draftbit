@@ -46,25 +46,25 @@ export default function TailoringProcessingScreen() {
       <Stack.Screen options={{ title: "Tailoring your resume", gestureEnabled: !running }} />
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerClassName="flex-grow px-6 pb-8 pt-8"
+        contentContainerClassName="flex-grow px-5 pb-8 pt-7"
       >
-        <View className="items-center gap-5">
+        <View className="items-center gap-4">
           <ProcessingIndicator active={running} />
           <View className="items-center gap-3">
             <Text
               accessibilityRole="header"
-              className="text-h2 text-center tracking-tight text-foreground"
+              className="text-h2 text-center text-foreground"
             >
               {run.status === "error" ? "Your tailoring needs attention" : run.status === "idle" ? "Tailor your next CV" : "Working on your resume"}
             </Text>
-            <Text className="text-caption text-center leading-5 text-muted-foreground">
+            <Text className="text-body max-w-sm text-center text-muted-foreground">
               {running ? "This may take a few minutes. You can leave this screen and return to the same job." : "Your original CV stays unchanged."}
             </Text>
           </View>
           {run.startedAt !== null ? (
             <View
               accessibilityLabel="Elapsed time"
-              className="flex-row items-center gap-2 rounded-full bg-secondary px-4 py-2"
+              className="flex-row items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5"
             >
               <LucideIcon name="Clock3" size={14} className="text-muted-foreground" />
               <Text className="text-h6 tabular-nums text-foreground">
@@ -90,7 +90,7 @@ export default function TailoringProcessingScreen() {
             <Button
               onPress={run.input ? () => withConsent(run.retry) : run.recoverJob}
               disabled={run.jobRecovering}
-              className="h-14 rounded-2xl"
+              className="min-h-14 rounded-xl"
             >
               <Text>{run.input ? "Retry" : "Check job status"}</Text>
             </Button>
@@ -107,7 +107,7 @@ export default function TailoringProcessingScreen() {
               <Button
                 onPress={run.recoverJob}
                 disabled={run.jobRecovering}
-                className="h-14 rounded-2xl"
+                className="min-h-14 rounded-xl"
               >
                 <Text>Check job status</Text>
               </Button>
@@ -115,7 +115,7 @@ export default function TailoringProcessingScreen() {
             <Text className="text-body text-center leading-6 text-muted-foreground">
               Choose your CV and paste a job description to get started.
             </Text>
-            <Button onPress={editInputs} className="h-14 rounded-2xl">
+            <Button onPress={editInputs} className="min-h-14 rounded-xl">
               <Text>Go to Tailor CV</Text>
             </Button>
           </View>
@@ -142,7 +142,7 @@ export default function TailoringProcessingScreen() {
                   variant="outline"
                   onPress={run.recoverJob}
                   disabled={run.jobRecovering}
-                  className="h-12 rounded-2xl"
+                  className="min-h-12 rounded-xl"
                 >
                   <Text>Check job status</Text>
                 </Button>
@@ -151,7 +151,7 @@ export default function TailoringProcessingScreen() {
                     variant="ghost"
                     onPress={() => withConsent(run.retry)}
                     disabled={run.jobRecovering}
-                    className="h-12 rounded-2xl"
+                    className="min-h-12 rounded-xl"
                   >
                     <Text>Retry same job</Text>
                   </Button>

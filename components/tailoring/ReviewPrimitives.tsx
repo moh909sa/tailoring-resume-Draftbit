@@ -21,17 +21,17 @@ export function ReviewStepper({ step }: { step: ReviewStep }) {
   return (
     <View
       accessibilityLabel={`Step ${step + 1} of 2: ${steps[step]}`}
-      className="flex-row items-center px-6 pb-5 pt-1"
+      className="flex-row items-center px-5 pb-5 pt-1"
     >
       {steps.map((label, index) => (
         <Fragment key={label}>
           {index > 0 ? (
             <View className={cn("mx-2 h-px flex-1", index <= step ? "bg-primary" : "bg-border")} />
           ) : null}
-          <View className="flex-row items-center gap-2">
+          <View className="min-w-0 shrink flex-row items-center gap-2">
             <View
               className={cn(
-                "h-7 w-7 items-center justify-center rounded-full",
+                "min-h-7 min-w-7 shrink-0 items-center justify-center rounded-lg px-1 py-0.5",
                 index <= step ? "bg-primary" : "bg-secondary",
               )}
             >
@@ -71,11 +71,11 @@ export function AtsScoreCard({ review }: { review: TailoringReview }) {
   return (
     <View
       accessibilityLiveRegion="polite"
-      className="gap-4 rounded-3xl border border-primary/30 bg-primary/5 p-5"
+      className="gap-4 rounded-2xl border border-border bg-card p-4"
     >
-      <View className="flex-row items-center justify-between gap-4">
-        <View className="flex-1 gap-1.5">
-          <View className="flex-row items-center gap-2">
+      <View className="flex-row flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <View className="min-w-[128px] flex-1 gap-1.5">
+          <View className="min-w-0 shrink flex-row items-center gap-2">
             <LucideIcon name="ChartNoAxesCombined" size={16} className="text-primary" />
             <Text className="text-h6 text-foreground">ATS match score</Text>
           </View>
@@ -84,7 +84,7 @@ export function AtsScoreCard({ review }: { review: TailoringReview }) {
           </Text>
         </View>
         <View className="flex-row items-baseline gap-1">
-          <Text className="text-h1 tabular-nums tracking-tight text-foreground">
+          <Text className="text-h1 tabular-nums text-foreground">
             {score === null ? "—" : formatScore(score)}
           </Text>
           {score !== null ? <Text className="text-caption text-muted-foreground">/100</Text> : null}
@@ -337,10 +337,10 @@ export function KeywordOption({
       accessibilityState={{ checked: selected, disabled }}
       disabled={disabled}
       onPress={onPress}
-      className="min-h-16 flex-row items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3.5"
+      className="min-h-16 flex-row flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-border bg-card px-4 py-3"
       style={rowStyle}
     >
-      <Text className="text-h5 flex-1 leading-6 text-foreground">{keyword}</Text>
+      <Text className="text-h5 min-w-[100px] flex-1 text-foreground">{keyword}</Text>
       {attestation ? (
         <Text
           className="text-body text-muted-foreground"

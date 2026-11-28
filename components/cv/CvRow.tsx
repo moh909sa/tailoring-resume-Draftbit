@@ -33,14 +33,14 @@ export function CvRow({
   return (
     <View
       className={cn(
-        "mb-3 flex-row items-center gap-3 rounded-2xl border bg-card p-4",
+        "mb-3 flex-row items-start gap-3 rounded-2xl border bg-card p-4",
         selected ? "border-primary" : "border-border",
       )}
     >
-      <View className="h-11 w-11 items-center justify-center rounded-xl bg-primary/5">
-        <LucideIcon name="FileText" size={23} strokeWidth={1.6} className="text-primary" />
+      <View className="h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-background">
+        <LucideIcon name="FileText" size={20} strokeWidth={1.8} className="text-foreground" />
       </View>
-      <View className="flex-1 gap-1.5">
+      <View className="min-w-0 flex-1 gap-1">
         <Text className="text-h5 text-foreground" numberOfLines={2}>
           {resume.display_name ?? resume.original_filename}
         </Text>
@@ -53,7 +53,7 @@ export function CvRow({
         <View className="flex-row items-center gap-1.5">
           <LucideIcon
             name={failed ? "CircleAlert" : ready ? "CircleCheck" : "Clock3"}
-            size={12}
+            size={14}
             className={failed ? "text-destructive" : ready ? "text-success" : "text-primary"}
           />
           <Text

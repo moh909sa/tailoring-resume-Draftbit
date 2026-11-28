@@ -163,7 +163,7 @@ export default function TailoringReviewScreen() {
       <AppScreen>
         {routeOptions}
         <ScreenHeader title="Resume saved" />
-        <View className="flex-1 justify-center gap-6 px-6 pb-12">
+        <View className="flex-1 justify-center gap-6 px-5 pb-12">
           <View className="h-16 w-16 items-center justify-center rounded-3xl bg-success/10">
             <LucideIcon name="FileCheck" size={30} className="text-success" />
           </View>
@@ -186,7 +186,7 @@ export default function TailoringReviewScreen() {
       <AppScreen>
         {routeOptions}
         <ScreenHeader title="Resume review" />
-        <View className="gap-5 px-6 pt-8">
+        <View className="gap-5 px-5 pt-8">
           {authLoading || busy ? (
             <View className="flex-row items-center gap-3">
               <ActivityIndicator color={theme.colors.primaryEmphasis} />
@@ -537,7 +537,7 @@ export default function TailoringReviewScreen() {
               disabled={busy}
               onPress={() => void reloadReview()}
               accessibilityLabel="Reload review"
-              className="h-11 w-10 rounded-xl"
+              className="h-11 w-11 rounded-xl"
               hitSlop={2}
             >
               <LucideIcon name="RefreshCw" size={18} className="text-muted-foreground" />
@@ -548,7 +548,7 @@ export default function TailoringReviewScreen() {
               disabled={busy}
               onPress={close}
               accessibilityLabel="Close review"
-              className="h-11 w-10 rounded-xl"
+              className="h-11 w-11 rounded-xl"
               hitSlop={2}
             >
               <LucideIcon name="X" size={20} className="text-foreground" />
@@ -564,7 +564,7 @@ export default function TailoringReviewScreen() {
         keyExtractor={(item) => item.id}
         renderItem={({ item, index }) => renderRow(item, index)}
         showsVerticalScrollIndicator={false}
-        contentContainerClassName="px-6 pb-5"
+        contentContainerClassName="px-5 pb-5"
         keyboardShouldPersistTaps="handled"
         ListFooterComponent={
           step === 0 && options.applied.length > 0 ? (
@@ -585,7 +585,7 @@ export default function TailoringReviewScreen() {
           <View className="mb-5 gap-5">
             <View className="gap-2">
               <Text className="text-caption text-primary">Step {step + 1} of 2</Text>
-              <Text accessibilityRole="header" className="text-h2 tracking-tight text-foreground">
+              <Text accessibilityRole="header" className="text-h2 text-foreground">
                 {stepCopy[step].title}
               </Text>
               {stepCopy[step].body ? (
@@ -673,7 +673,7 @@ export default function TailoringReviewScreen() {
         }
       />
       <View
-        className="gap-3 border-t border-border bg-background px-6 pt-4"
+        className="gap-3 border-t border-border bg-card px-5 pt-3"
         style={{ paddingBottom: Math.max(insets.bottom, 12) }}
       >
         {step === 0 ? (
@@ -682,7 +682,7 @@ export default function TailoringReviewScreen() {
               onPress={() => withConsent(run.applyKeywords)}
               disabled={blocked || !pendingKeywordCount}
               accessibilityLabel={`Apply Keywords (${pendingKeywordCount})`}
-              className="h-12 gap-2 rounded-2xl"
+              className="min-h-12 gap-2 rounded-xl"
             >
               {run.reviewActivity === "keywords" ? (
                 <ActivityIndicator size="small" color={theme.colors.primaryForeground} />
@@ -710,7 +710,7 @@ export default function TailoringReviewScreen() {
                   if (!busy && pendingKeywordCount === 0) setStep(1);
                 }}
                 disabled={busy || pendingKeywordCount > 0}
-                className="h-12 flex-1 rounded-xl"
+                className="min-h-12 flex-1 rounded-xl"
               >
                 <Text>Continue to Changes</Text>
               </Button>
@@ -728,7 +728,7 @@ export default function TailoringReviewScreen() {
                   if (!busy) setStep(0);
                 }}
                 disabled={busy}
-                className="h-14 gap-1.5 rounded-2xl px-4"
+                className="min-h-14 gap-1.5 rounded-xl px-3"
               >
                 <LucideIcon name="ChevronLeft" size={16} className="text-foreground" />
                 <Text>Back</Text>
@@ -738,7 +738,7 @@ export default function TailoringReviewScreen() {
                   if (!blocked && pendingKeywordCount === 0) run.confirm();
                 }}
                 disabled={blocked || pendingKeywordCount > 0}
-                className="h-14 flex-1 gap-2 rounded-2xl"
+                className="min-h-14 flex-1 gap-2 rounded-xl"
               >
                 {run.reviewActivity === "confirm" ? (
                   <ActivityIndicator size="small" color={theme.colors.primaryForeground} />

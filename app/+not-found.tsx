@@ -28,11 +28,11 @@ export default function NotFoundScreen() {
               Your page may have moved or may not exist yet for this version of the app.
             </Text>
           </CardContent>
-          <CardFooter className="gap-3">
-            <Button onPress={() => router.replace('/')} className="flex-1">
+          <CardFooter className="flex-wrap gap-3">
+            <Button onPress={() => router.replace('/')} className="min-w-[128px] flex-1">
               <Text className="text-button text-primary-foreground">Go to Home</Text>
             </Button>
-            <Button variant="outline" onPress={() => router.back()} className="flex-1">
+            <Button variant="outline" onPress={() => router.back()} className="min-w-[128px] flex-1">
               <Text className="text-button text-foreground">Go Back</Text>
             </Button>
           </CardFooter>

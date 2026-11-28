@@ -41,7 +41,7 @@ export function CvSelectionSheet({
             onPress={onClose}
             accessibilityRole="button"
             accessibilityLabel="Close CV selection"
-            className="h-11 w-11 items-center justify-center rounded-full bg-secondary"
+            className="h-11 w-11 items-center justify-center rounded-xl border border-border bg-card active:bg-secondary"
           >
             <LucideIcon name="X" size={20} className="text-foreground" />
           </Pressable>
@@ -50,7 +50,7 @@ export function CvSelectionSheet({
       <FlatList
         data={resumes}
         keyExtractor={(item) => item.id}
-        contentContainerClassName="px-6 pb-8 pt-4"
+        contentContainerClassName="px-5 pb-8 pt-4"
         renderItem={({ item }) => (
           <Pressable
             onPress={() => onSelect(item.id)}

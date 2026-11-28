@@ -95,28 +95,28 @@ export function SignInForm({ onClose, initialMode = "signIn", initialEmail = "" 
 
   return (
     <View className="gap-4 rounded-2xl border border-border bg-card p-5">
-      <Text className="text-h4 text-foreground">{copy[mode].title}</Text>
-      <Text className="text-body leading-5 text-muted-foreground">{copy[mode].help}</Text>
+      <Text className="text-h3 text-foreground">{copy[mode].title}</Text>
+      <Text className="text-body text-muted-foreground">{copy[mode].help}</Text>
       <View className="gap-2">
         <Text className="text-h6 text-foreground">Email</Text>
         <Input accessibilityLabel="Email address" placeholder="you@example.com" value={email} onChangeText={setEmail}
           keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email"
           textContentType="emailAddress" editable={!submitting} returnKeyType={asksForPassword ? "next" : "go"}
-          onSubmitEditing={asksForPassword ? undefined : () => void submit()} className="h-12 rounded-xl" />
+          onSubmitEditing={asksForPassword ? undefined : () => void submit()} className="min-h-12 rounded-xl" />
       </View>
       {asksForPassword ? <View className="gap-2">
         <Text className="text-h6 text-foreground">Password</Text>
         <Input accessibilityLabel="Password" placeholder={creating ? "At least 8 characters" : "Your password"}
           value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none" autoCorrect={false}
           autoComplete={creating ? "new-password" : "current-password"} textContentType={creating ? "newPassword" : "password"}
-          editable={!submitting} returnKeyType="go" onSubmitEditing={() => void submit()} className="h-12 rounded-xl" />
+          editable={!submitting} returnKeyType="go" onSubmitEditing={() => void submit()} className="min-h-12 rounded-xl" />
         {mode === "signIn" ? <Pressable accessibilityRole="button" disabled={submitting}
           onPress={() => switchMode("recovery")} className="min-h-11 justify-center self-end">
           <Text className="text-h6 text-primary">Forgot password?</Text>
         </Pressable> : null}
       </View> : null}
       {notice ? <Notice {...notice} /> : null}
-      <Button onPress={() => void submit()} disabled={submitting || !supabase} className="h-12 gap-2 rounded-xl">
+      <Button onPress={() => void submit()} disabled={submitting || !supabase} className="min-h-12 gap-2 rounded-xl">
         {submitting ? <ActivityIndicator size="small" color={theme.colors.primaryForeground} /> : null}
         <Text>{submitting ? "Please wait…" : copy[mode].submit}</Text>
       </Button>

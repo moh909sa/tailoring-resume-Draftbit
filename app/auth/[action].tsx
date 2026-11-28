@@ -99,7 +99,7 @@ function EmailLinkScreen({ kind, code }: { kind: EmailLinkKind; code: string | n
   return <AppScreen>
     <ScreenHeader title={recovery ? "Reset password" : "Confirm email"} />
     <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="px-6 pb-12 pt-4">
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="px-5 pb-12 pt-4">
         {mode ? <SignInForm initialMode={mode} initialEmail={email} onClose={close} /> : (
           <View className="gap-5 rounded-2xl border border-border bg-card p-5">
             {state.status === "loading" ? <View className="flex-row items-center gap-3" accessibilityLiveRegion="polite">

@@ -5,7 +5,7 @@ import { TextClassContext } from '@/components/ui/text';
 import { cn } from '@/lib/utils';
 
 const buttonVariants = cva(
-  'group flex flex-row items-center justify-center rounded-md web:ring-offset-background web:transition-colors web:focus-visible:outline-none web:focus-visible:ring-2 web:focus-visible:ring-ring web:focus-visible:ring-offset-2',
+  'group flex min-w-0 flex-row items-center justify-center rounded-xl web:ring-offset-background web:transition-colors web:focus-visible:outline-none web:focus-visible:ring-2 web:focus-visible:ring-ring web:focus-visible:ring-offset-2',
   {
     variants: {
       variant: {
@@ -14,16 +14,16 @@ const buttonVariants = cva(
         success: 'bg-success web:hover:opacity-90 active:opacity-90',
         warning: 'bg-warning web:hover:opacity-90 active:opacity-90',
         outline:
-          'border border-input bg-background web:hover:bg-accent web:hover:text-accent-foreground active:bg-accent',
+          'border border-border bg-card web:hover:bg-accent web:hover:text-accent-foreground active:bg-accent',
         secondary: 'bg-secondary web:hover:opacity-80 active:opacity-80',
         ghost: 'web:hover:bg-accent web:hover:text-accent-foreground active:bg-accent',
         link: 'web:underline-offset-4 web:hover:underline web:focus:underline',
       },
       size: {
-        default: 'h-10 px-4 py-2 native:h-12 native:px-5 native:py-3',
-        sm: 'h-9 rounded-md px-3',
-        lg: 'h-11 rounded-md px-8 native:h-14',
-        icon: 'h-10 w-10',
+        default: 'min-h-11 px-4 py-2.5 native:min-h-12',
+        sm: 'min-h-11 rounded-lg px-3 py-2',
+        lg: 'min-h-12 px-6 py-3 native:min-h-14',
+        icon: 'h-11 w-11',
       },
     },
     defaultVariants: {
@@ -33,7 +33,7 @@ const buttonVariants = cva(
   }
 );
 
-const buttonTextVariants = cva('web:whitespace-nowrap text-button web:transition-colors', {
+const buttonTextVariants = cva('min-w-0 shrink text-button web:transition-colors', {
   variants: {
     variant: {
       default: 'text-primary-foreground',
@@ -48,7 +48,7 @@ const buttonTextVariants = cva('web:whitespace-nowrap text-button web:transition
     size: {
       default: '',
       sm: '',
-      lg: 'native:text-lg',
+      lg: '',
       icon: '',
     },
   },

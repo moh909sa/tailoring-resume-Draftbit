@@ -9,17 +9,17 @@ export function Notice({ tone, message, onDismiss }: CvNotice & { onDismiss?: ()
     <View
       accessibilityLiveRegion="polite"
       className={cn(
-        "flex-row items-start gap-3 rounded-2xl border p-4",
+        "flex-row items-start gap-3 rounded-xl border p-4",
         tone === "error"
           ? "border-destructive/20 bg-destructive/5"
           : tone === "success"
             ? "border-success/20 bg-success/5"
-            : "border-primary/20 bg-primary/5",
+            : "border-border bg-card",
       )}
     >
       <LucideIcon
         name={tone === "success" ? "CircleCheck" : tone === "error" ? "CircleAlert" : "Info"}
-        size={20}
+        size={18}
         className={
           tone === "error"
             ? "text-destructive"
@@ -28,7 +28,7 @@ export function Notice({ tone, message, onDismiss }: CvNotice & { onDismiss?: ()
               : "text-primary"
         }
       />
-      <Text className="text-body flex-1 leading-5 text-foreground">{message}</Text>
+      <Text className="text-body min-w-0 flex-1 text-foreground">{message}</Text>
       {onDismiss ? (
         <Pressable
           onPress={onDismiss}

@@ -3,6 +3,8 @@ interface Typography {
   fontFamily?: string;
   fontWeight?: string;
   fontStyle?: string;
+  lineHeight?: string;
+  letterSpacing?: string;
 }
 
 export interface Theme {
@@ -57,5 +59,6 @@ export interface Theme {
     caption?: Typography;
     button?: Typography;
     editorTitle?: Typography;
+    tabLabel?: Typography;
   };
 }

@@ -79,7 +79,7 @@ export function AccountDeletionProvider({ children }: { children: ReactNode }) {
   useEffect(() => { if (ready && pending && !pending.begun) void resume(pending); }, [ready, pending, resume]);
 
   if (!ready || pending || complete || error) return (
-    <AppScreen><View className="flex-1 justify-center gap-5 px-6 py-10">
+    <AppScreen><View className="flex-1 justify-center gap-5 px-5 py-10">
       <Text accessibilityRole="header" className="text-h2 text-foreground">{complete ? "Account deleted" : pending ? "Deleting your account" : "Checking account"}</Text>
       <Text className="text-body leading-6 text-muted-foreground">{complete ? "Your account and CVs have been removed from the live service. Files you saved outside the app stay on your device." : pending ? "Your account is locked while we remove your CVs and account data." : "Restoring your account settings…"}</Text>
       {error ? <Notice tone="error" message={error} /> : null}

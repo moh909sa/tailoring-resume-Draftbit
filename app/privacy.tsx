@@ -40,9 +40,9 @@ export default function PrivacyScreen() {
         <Button accessibilityLabel="Go back" variant="ghost" size="icon" className="h-11 w-11 shrink-0" onPress={goBack}>
           <LucideIcon name="ChevronLeft" size={22} className="text-foreground" />
         </Button>
-        <Text accessibilityRole="header" className="text-h2 tracking-tight text-foreground">Privacy</Text>
+        <Text accessibilityRole="header" className="text-h2 min-w-0 flex-1 text-foreground">Privacy</Text>
       </View>
-      <ScrollView contentContainerClassName="gap-5 px-6 pb-10 pt-3">
+      <ScrollView contentContainerClassName="gap-5 px-5 pb-10 pt-3">
         <View className="gap-4 rounded-2xl border border-border bg-card p-5">
           <View className="gap-2">
             <Text accessibilityRole="header" className="text-h4 text-foreground">AI permissions</Text>

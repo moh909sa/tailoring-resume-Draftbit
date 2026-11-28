@@ -39,7 +39,7 @@ export function SectionActionsMenu({actions,onClose}: {actions:SectionActionsPro
   };
   const itemClass="h-auto native:h-auto min-h-12 native:min-h-[44px] flex-row justify-start gap-3 rounded-xl px-4 py-3";
   return <AppSheet visible={visible} presentation="actions" onClose={()=>dismiss()} onDismiss={finish}>
-    <View className="max-h-full overflow-hidden rounded-t-3xl border border-border bg-card px-4 pt-5" style={{paddingBottom:Math.max(insets.bottom,16)}}>
+    <View className="max-h-full overflow-hidden rounded-t-2xl border border-border bg-popover px-4 pt-5" style={{paddingBottom:Math.max(insets.bottom,16)}}>
       <ScrollView keyboardShouldPersistTaps="handled" bounces={false} contentContainerClassName="gap-3 pb-4">
         {confirming ? <View className="gap-5 px-2 pb-2">
           <Text accessibilityRole="header" className="text-h4 text-foreground">Delete “{actions.label}”?</Text>
@@ -72,7 +72,7 @@ export function RenameSectionForm({name,onSave,onCancel}: {name:string;onSave:(n
 
 export function RenameSectionSheet({name,onSave,onClose}: {name:string;onSave:(name:string)=>void;onClose:()=>void}) {
   return <AppSheet visible onClose={onClose}>
-    <View className="min-h-16 flex-row items-center justify-between border-b border-border px-5 py-3"><Text accessibilityRole="header" className="text-h4 text-foreground">Rename section</Text><Button variant="ghost" onPress={onClose}><Text className="text-primary">Cancel</Text></Button></View>
+    <View className="min-h-16 flex-row flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-3"><Text accessibilityRole="header" className="text-h4 text-foreground">Rename section</Text><Button variant="ghost" onPress={onClose}><Text className="text-primary">Cancel</Text></Button></View>
     <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerClassName="gap-4 p-5"><RenameSectionForm name={name} onSave={onSave} onCancel={onClose}/><Text className="text-caption leading-5 text-muted-foreground">This changes the heading on your CV. Your content stays in the same section.</Text></ScrollView>
   </AppSheet>;
 }
@@ -86,7 +86,7 @@ export function AddCustomSectionSheet({onCreate,onClose,onDismiss,visible = true
   const [name,setName] = useState("");
   const [type,setType] = useState<CustomSectionType>("text");
   return <AppSheet visible={visible} onClose={onClose} onDismiss={onDismiss}>
-    <View className="min-h-16 flex-row items-center justify-between gap-3 border-b border-border px-5 py-3"><Text accessibilityRole="header" className="text-h4 text-foreground">Add Custom Section</Text><Button variant="ghost" onPress={onClose}><Text className="text-primary">Cancel</Text></Button></View>
+    <View className="min-h-16 flex-row flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-3"><Text accessibilityRole="header" className="text-h4 text-foreground">Add Custom Section</Text><Button variant="ghost" onPress={onClose}><Text className="text-primary">Cancel</Text></Button></View>
     <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerClassName="gap-5 px-5 py-6">
       <EditorTextField label="Section name" value={name} onChangeText={setName}/>
       <Text className="text-body font-semibold text-foreground">Choose a type</Text>

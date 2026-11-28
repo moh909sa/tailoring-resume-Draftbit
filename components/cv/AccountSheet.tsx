@@ -10,17 +10,17 @@ export function AccountSheet({ visible, onClose }: { visible: boolean; onClose: 
         className="flex-1"
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
-        <View className="flex-row justify-end px-5 py-3">
+        <View className="flex-row justify-end border-b border-border px-5 py-2">
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Close sign-in"
             onPress={onClose}
-            className="h-11 w-11 items-center justify-center rounded-full bg-secondary"
+            className="h-11 w-11 items-center justify-center rounded-xl border border-border bg-card active:bg-secondary"
           >
             <LucideIcon name="X" size={20} className="text-foreground" />
           </Pressable>
         </View>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="px-6 pb-8 pt-4">
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="px-5 pb-8 pt-4">
           {visible ? <SignInForm onClose={onClose} /> : null}
         </ScrollView>
       </KeyboardAvoidingView>

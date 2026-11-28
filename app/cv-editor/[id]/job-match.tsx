@@ -69,9 +69,9 @@ export default function JobMatchScreen() {
   };
   const recoveryMessage = [editor.refreshError, editor.problem].filter(Boolean).join(" ");
   return <AppScreen>
-    <View className="h-14 native:h-[56px] shrink-0 flex-row items-center gap-1 border-b border-border bg-background px-2">
+    <View className="min-h-14 shrink-0 flex-row items-center gap-1 border-b border-border bg-background px-2 py-1">
       <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0 native:h-[44px] native:w-[44px]" accessibilityLabel="Back to Edit Resume" onPress={back}><LucideIcon name="ChevronLeft" size={22} className="text-foreground" /></Button>
-      <Text accessibilityRole="header" className="text-editor-title text-foreground">Job Match</Text>
+      <Text accessibilityRole="header" className="text-editor-title min-w-0 flex-1 text-foreground">Job Match</Text>
     </View>
     {editor.loading ? <View className="flex-1 items-center justify-center gap-4 bg-background"><ActivityIndicator /><Text className="text-body text-muted-foreground">Opening your saved CV…</Text></View>
       : !document || !editor.resume || editor.error ? <View className="flex-1 justify-center gap-4 bg-background px-6">
@@ -86,7 +86,7 @@ export default function JobMatchScreen() {
         </View> : null}
         {editor.saveState === "conflict" ? <View className="gap-2 border-b border-border bg-background px-4 py-3"><View className="flex-row gap-2"><Button className="min-h-11 native:min-h-[44px] flex-1" onPress={() => void editor.resolveConflict("local")}><Text>Keep my edits</Text></Button><Button variant="outline" className="min-h-11 native:min-h-[44px] flex-1" onPress={() => void editor.resolveConflict("server")}><Text>Use saved version</Text></Button></View></View> : null}
         <View accessibilityRole="tablist" className="flex-row border-b border-border bg-background px-3">
-          {([["overview", "Overview"], ["highlights", "Keyword Highlights"]] as const).map(([key, label]) => <Pressable key={key} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: workspace.matchSection === key }} onPress={() => editor.updateWorkspace({ matchSection: key })} className={cn("min-h-11 native:min-h-[44px] flex-1 items-center justify-center border-b-2 bg-background px-1", workspace.matchSection === key ? "border-primary" : "border-transparent")}><Text className={cn("text-caption", workspace.matchSection === key ? "text-primary" : "text-muted-foreground")}>{label}</Text></Pressable>)}
+          {([["overview", "Overview"], ["highlights", "Keyword Highlights"]] as const).map(([key, label]) => <Pressable key={key} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: workspace.matchSection === key }} onPress={() => editor.updateWorkspace({ matchSection: key })} className={cn("min-h-11 native:min-h-[44px] min-w-0 flex-1 items-center justify-center border-b-2 bg-background px-2 py-2", workspace.matchSection === key ? "border-primary" : "border-transparent")}><Text className={cn("text-caption text-center", workspace.matchSection === key ? "text-primary" : "text-muted-foreground")}>{label}</Text></Pressable>)}
         </View>
         <ScrollView className="flex-1 bg-background" contentContainerClassName="px-4 pt-3" contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 24) }} keyboardShouldPersistTaps="handled">
           <JobMatch error={refreshError ? "Couldn’t update your match. Try again." : editor.analysisError} savedResume={document.resume} history={keywordHistory.history} historyLoading={keywordHistory.historyLoading} historyError={keywordHistory.historyError} onRetryHistory={keywordHistory.retryHistory} template={editor.layoutDraft?.template ?? editor.layout?.template ?? document.layout?.template} section={workspace.matchSection} analysis={editor.analysis} revision={document.revision} dirty={editor.saveState !== "saved" || !!editor.refreshError} loading={autoPending || refreshing || editor.analysisLoading} jobDescription={document.job.description} onRefresh={() => void refreshMatch()} onEdit={openSection} />
