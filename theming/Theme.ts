@@ -47,6 +47,15 @@ export interface Theme {
     ring?: string;
     overlay?: string;
     notification?: string;
+    authBackground?: string;
+    authForeground?: string;
+    authMuted?: string;
+    authLink?: string;
+    authSurface?: string;
+    authBorder?: string;
+    authProviderBorder?: string;
+    authApple?: string;
+    authAppleForeground?: string;
   };
   typography: {
     h1?: Typography;
@@ -60,5 +69,10 @@ export interface Theme {
     button?: Typography;
     editorTitle?: Typography;
     tabLabel?: Typography;
+    authHeading?: Typography;
+    authBrand?: Typography;
+    authBody?: Typography;
+    authAction?: Typography;
+    authLegal?: Typography;
   };
 }

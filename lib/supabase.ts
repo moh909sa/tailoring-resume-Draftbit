@@ -20,6 +20,7 @@ export const supabase =
         auth: {
           ...(Platform.OS !== "web" ? { storage: AsyncStorage } : {}),
           autoRefreshToken: true,
+          flowType: "pkce",
           persistSession: true,
           detectSessionInUrl: false,
         },

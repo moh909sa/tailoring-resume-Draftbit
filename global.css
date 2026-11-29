@@ -3,6 +3,35 @@
 @tailwind utilities;
 
 @layer components {
+  .text-auth-heading {
+    font-size: var(--authHeading-fontSize);
+    font-family: var(--authHeading-fontFamily);
+    line-height: var(--authHeading-lineHeight);
+    letter-spacing: var(--authHeading-letterSpacing);
+  }
+  .text-auth-brand {
+    font-size: var(--authBrand-fontSize);
+    font-family: var(--authBrand-fontFamily);
+    line-height: var(--authBrand-lineHeight);
+    letter-spacing: var(--authBrand-letterSpacing);
+  }
+  .text-auth-body {
+    font-size: var(--authBody-fontSize);
+    font-family: var(--authBody-fontFamily);
+    line-height: var(--authBody-lineHeight);
+    letter-spacing: var(--authBody-letterSpacing);
+  }
+  .text-auth-action {
+    font-size: var(--authAction-fontSize);
+    font-family: var(--authAction-fontFamily);
+    line-height: var(--authAction-lineHeight);
+    letter-spacing: var(--authAction-letterSpacing);
+  }
+  .text-auth-legal {
+    font-size: var(--authLegal-fontSize);
+    font-family: var(--authLegal-fontFamily);
+    line-height: var(--authLegal-lineHeight);
+  }
   .text-editor-title {
     font-size: var(--editorTitle-fontSize);
     font-family: var(--editorTitle-fontFamily);

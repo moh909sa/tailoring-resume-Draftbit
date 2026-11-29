@@ -55,6 +55,10 @@ The bundle commands export locally into ignored `dist/` subdirectories. An iOS J
 
 ## Authentication and uploads
 
+Signed-out users first see the reference-based welcome screen at `/auth`. Continue with email opens the existing sign-in, create-account and password-recovery form. Restored sessions open Home directly; signing out returns to the welcome screen. Confirmation/recovery links and Terms/Privacy remain accessible while signed out. Welcome artwork and provider marks are extracted from `design/Screen-Auth-ref.jpg` into `assets/auth/`; auth colors and Inter typography are centralized in `theming/`.
+
+Apple and Google buttons check Supabase's enabled providers before opening browser-based PKCE sign-in. Both providers are currently disabled in the existing project, so they explain how to continue with email. To enable them, configure the corresponding provider credentials in Supabase and allowlist `resume-tailoring://auth/callback` and each exact browser origin's `/auth/callback` URL. Native sign-in requires a development/standalone build with the registered scheme. Provider credentials stay in Supabase; the app uses only its existing publishable key. This is independent of the isolated email confirmation and recovery clients.
+
 Signed-in users can open the My Account tab to see their login email, change their password with current-password verification, and sign out of this device. Signed-out screens use the shared form for sign-in, sign-up, confirmation resend and Forgot password. Supabase requires email confirmation for new accounts. Email links return to the app or browser that requested them. A password reset opens a temporary session used only to change the password, then prompts for sign-in. Signed-in sessions persist between launches, and the app checks them again when it comes to the foreground. Sign-out clears private libraries, document drafts and downloaded file caches; it refuses to discard pending editor changes. Sync or resolve those changes before signing out.
 
 In the existing Supabase project, add these exact entries under **Authentication → URL Configuration → Redirect URLs** for native builds.

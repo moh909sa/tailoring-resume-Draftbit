@@ -1,0 +1,1 @@
+The welcome illustration and provider/brand marks are cropped from the supplied `design/Screen-Auth-ref.jpg`. They contain no screen text, buttons, or device chrome. Layout and text are rendered by React Native in `components/auth/AuthWelcome.tsx`.

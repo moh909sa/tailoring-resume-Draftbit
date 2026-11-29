@@ -16,7 +16,7 @@ import { StatusBar } from "expo-status-bar";
 import * as React from "react";
 import { Platform, View, type ViewInstance } from "react-native";
 import { useColorScheme } from "@/lib/useColorScheme";
-import { AuthProvider } from "@/lib/auth/AuthProvider";
+import { AuthProvider, useAuth } from "@/lib/auth/AuthProvider";
 import { ThemeProvider, useTheme } from "@/theming/ThemeProvider";
 import darkTheme from "@/theming/themes/dark";
 import lightTheme from "@/theming/themes/light";
@@ -41,6 +41,7 @@ export {
 } from "expo-router";
 
 function RootContent() {
+  const { session, loading: authLoading } = useAuth();
   const tailoring = useTailoring();
   const pathname = usePathname();
   const routeParams = useGlobalSearchParams<{ tailoringId?: string }>();
@@ -101,13 +102,13 @@ function RootContent() {
   }, []);
 
   React.useEffect(() => {
-    if (!isLoadingFonts) {
+    if (!isLoadingFonts && !authLoading) {
       SplashScreen.hideAsync();
     }
-  }, [isLoadingFonts]);
+  }, [isLoadingFonts, authLoading]);
 
   React.useEffect(() => {
-    if (!navigation?.key || isLoadingFonts || !isColorSchemeLoaded || pathname === "/account" || pathname === "/privacy" || pathname.startsWith("/auth/")) return;
+    if (!session || !navigation?.key || isLoadingFonts || !isColorSchemeLoaded || pathname === "/account" || pathname === "/privacy" || pathname === "/auth" || pathname.startsWith("/auth/")) return;
     if (tailoring.pendingJobReview && tailoring.tailoringId && tailoring.status === "success") {
       // Processing keeps its existing success navigation. Recovery from Home
       // or a fresh launch opens the exact saved job's review here.
@@ -123,6 +124,7 @@ function RootContent() {
       else tailoring.acknowledgeJobNavigation();
     }
   }, [
+    session,
     navigation?.key,
     isLoadingFonts,
     isColorSchemeLoaded,
@@ -136,7 +138,7 @@ function RootContent() {
     tailoring.acknowledgeJobNavigation,
   ]);
 
-  if (!isColorSchemeLoaded || isLoadingFonts) {
+  if (!isColorSchemeLoaded || isLoadingFonts || authLoading) {
     return null;
   }
 
@@ -167,23 +169,30 @@ function RootContent() {
               title: "Home",
             }}
           />
-          <Stack.Screen name="(tabs)" options={{ title: "Home" }} />
-          <Stack.Screen name="my-cv" options={{ title: "My CVs" }} />
+          <Stack.Protected guard={!session}>
+            <Stack.Screen name="auth/index" options={{ title: "Welcome", animation: "fade" }} />
+            <Stack.Screen name="auth/email" options={{ title: "Continue with email" }} />
+          </Stack.Protected>
           <Stack.Screen name="privacy" options={{ title: "Privacy" }} />
           <Stack.Screen name="legal/[document]" options={{ title: "Legal" }} />
-          <Stack.Screen name="delete-account" options={{ title: "Delete account", gestureEnabled: false }} />
           <Stack.Screen name="auth/[action]" options={{ title: "Account access" }} />
-          <Stack.Screen name="cv-editor/[id]" options={{ title: "Edit Resume" }} />
-          <Stack.Screen name="cv-editor/[id]/job-match" options={{ title: "Job Match" }} />
-          <Stack.Screen name="cv-editor/[id]/preview" options={{ title: "Preview PDF" }} />
-          <Stack.Screen
-            name="tailoring/processing"
-            options={{ title: "Tailoring your resume", animation: "fade", gestureEnabled: false }}
-          />
-          <Stack.Screen
-            name="tailoring/review"
-            options={{ title: "Review your resume", animation: "fade" }}
-          />
+          <Stack.Screen name="auth/callback" options={{ title: "Signing in" }} />
+          <Stack.Protected guard={!!session}>
+            <Stack.Screen name="(tabs)" options={{ title: "Home" }} />
+            <Stack.Screen name="my-cv" options={{ title: "My CVs" }} />
+            <Stack.Screen name="delete-account" options={{ title: "Delete account", gestureEnabled: false }} />
+            <Stack.Screen name="cv-editor/[id]" options={{ title: "Edit Resume" }} />
+            <Stack.Screen name="cv-editor/[id]/job-match" options={{ title: "Job Match" }} />
+            <Stack.Screen name="cv-editor/[id]/preview" options={{ title: "Preview PDF" }} />
+            <Stack.Screen
+              name="tailoring/processing"
+              options={{ title: "Tailoring your resume", animation: "fade", gestureEnabled: false }}
+            />
+            <Stack.Screen
+              name="tailoring/review"
+              options={{ title: "Review your resume", animation: "fade" }}
+            />
+          </Stack.Protected>
         </Stack>
         {
           // View used as a portal container on web

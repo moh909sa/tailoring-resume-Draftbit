@@ -89,3 +89,5 @@ Account deletion uses a persistent private completion receipt and blocks the ret
 - Use the existing engine’s PostgreSQL support with Supabase as the single durable document store; read owned documents and revision-pinned private PDFs directly, retaining account-scoped device recovery.
 
 - Upgrade incrementally through Expo SDK 56 and 57 to 58, retaining NativeWind v4, migrating Router imports and native instance refs, and using CSS browser safe areas with local Expo Go development.
+
+- Open the reference-based auth welcome screen before the signed-out workspace, reuse email authentication, and use guarded browser PKCE callbacks for enabled Apple/Google providers.

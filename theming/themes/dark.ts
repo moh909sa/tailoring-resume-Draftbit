@@ -1,9 +1,11 @@
 import type { Theme } from "../Theme";
 import { appTypography } from "../typography";
+import { authColors } from "../auth";
 
 const darkTheme: Theme = {
   name: "dark",
   colors: {
+    ...authColors,
     background: "hsl(180 2.33% 8.43%)",
     foreground: "hsl(210 12.5% 96.86%)",
     card: "hsl(180 3.03% 12.94%)",

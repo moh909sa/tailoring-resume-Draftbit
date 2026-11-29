@@ -8,6 +8,17 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        auth: {
+          background: 'hsl(var(--authBackground) / <alpha-value>)',
+          foreground: 'hsl(var(--authForeground) / <alpha-value>)',
+          muted: 'hsl(var(--authMuted) / <alpha-value>)',
+          link: 'hsl(var(--authLink) / <alpha-value>)',
+          surface: 'hsl(var(--authSurface) / <alpha-value>)',
+          border: 'hsl(var(--authBorder) / <alpha-value>)',
+          'provider-border': 'hsl(var(--authProviderBorder) / <alpha-value>)',
+          apple: 'hsl(var(--authApple) / <alpha-value>)',
+          'apple-foreground': 'hsl(var(--authAppleForeground) / <alpha-value>)',
+        },
         border: {
           DEFAULT: 'hsl(var(--border) / <alpha-value>)',
         },

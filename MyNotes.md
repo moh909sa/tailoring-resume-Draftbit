@@ -1,0 +1,2 @@
+Expo Commands :
+node .yarn/releases/yarn-4.19.0.cjs start --go
